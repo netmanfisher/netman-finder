@@ -17,6 +17,7 @@ struct BatchRenameView: View {
     @State private var numberSeparator = " "
     @State private var numberPosition: NumberPosition = .prefix
     @State private var pureNumberDigits = 2
+    @State private var pureNumberStart = 1
     @State private var caseSensitive = false
     @Environment(\.dismiss) private var dismiss
 
@@ -64,7 +65,7 @@ struct BatchRenameView: View {
             case .addPrefixSuffix:
                 newBaseName = prefix + baseName + suffix
             case .pureNumber:
-                let num = String(startNumber + items.firstIndex(where: { $0.id == item.id })!)
+                let num = String(pureNumberStart + items.firstIndex(where: { $0.id == item.id })!)
                     .leftPad(toLength: pureNumberDigits, withPad: "0")
                 newBaseName = num
             }
@@ -275,7 +276,7 @@ struct BatchRenameView: View {
                     Text("起始序号:")
                         .font(.system(size: 12))
                         .frame(width: 65, alignment: .trailing)
-                    TextField("", value: $startNumber, format: .number)
+                    TextField("", value: $pureNumberStart, format: .number)
                         .textFieldStyle(.roundedBorder)
                         .frame(width: 60)
                     Text("位数:")

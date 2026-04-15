@@ -6,6 +6,7 @@ struct PathBarView: View {
     @State private var isEditing = false
     @State private var inputPath = ""
     @State private var showQuickAccess = false
+    @State private var searchText = ""
 
     var body: some View {
         HStack(spacing: 6) {
@@ -59,15 +60,16 @@ struct PathBarView: View {
                 Image(systemName: "magnifyingglass")
                     .font(.system(size: 10))
                     .foregroundColor(.secondary)
-                TextField("搜索", text: $viewModel.searchQuery)
+                TextField("搜索", text: $searchText)
                     .font(.system(size: AppConstants.pathBarFontSize))
                     .textFieldStyle(.plain)
                     .frame(width: 100)
-                    .onSubmit {
-                        // 保持搜索焦点
+                    .onChange(of: searchText) { newValue in
+                        viewModel.searchQuery = newValue
                     }
-                if !viewModel.searchQuery.isEmpty {
+                if !searchText.isEmpty {
                     Button(action: {
+                        searchText = ""
                         viewModel.searchQuery = ""
                     }) {
                         Image(systemName: "xmark.circle.fill")

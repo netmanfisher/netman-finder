@@ -3,24 +3,37 @@ import AppKit
 import AVKit
 import AVFoundation
 
-/// 自定义快速预览窗口，支持文本选择和复制
+/// 自定义快速预览窗口，支持文本选择/复制、上下键切换文件
 class QuickLookWindow: NSWindow {
-    private var item: FileItem?
+    private var currentItem: FileItem?
     private var keyMonitor: Any?
+    private var player: AVPlayer?
+
+    // 导航相关
+    private var allItems: [FileItem] = []
+    private var currentIdx: Int = 0
+
+    /// 外部设置此回调以同步选中状态
+    static var onNavigate: ((FileItem) -> Void)?
 
     static private var shared: QuickLookWindow?
 
-    static func show(item: FileItem) {
-        // 如果已有窗口且是同一文件，关闭它
-        if let existing = shared, existing.isVisible, existing.item?.id == item.id {
+    static func show(item: FileItem, items: [FileItem] = []) {
+        // 如果已有窗口且是同一文件，关闭它（toggle 行为）
+        if let existing = shared, existing.isVisible, existing.currentItem?.id == item.id {
             existing.close()
             shared = nil
             return
         }
-        // 如果已有窗口，先关闭
-        shared?.close()
+        // 如果已有窗口，更新内容而不是关闭重开
+        if let existing = shared, existing.isVisible {
+            existing.allItems = items
+            existing.currentIdx = items.firstIndex(where: { $0.id == item.id }) ?? 0
+            existing.update(with: item)
+            return
+        }
 
-        let window = QuickLookWindow(item: item)
+        let window = QuickLookWindow(item: item, items: items)
         shared = window
         window.center()
         window.makeKeyAndOrderFront(nil)
@@ -34,8 +47,10 @@ class QuickLookWindow: NSWindow {
         }
     }
 
-    init(item: FileItem) {
-        self.item = item
+    init(item: FileItem, items: [FileItem] = []) {
+        self.currentItem = item
+        self.allItems = items
+        self.currentIdx = items.firstIndex(where: { $0.id == item.id }) ?? 0
 
         let screenRect = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 800, height: 600)
         let windowRect = NSRect(
@@ -58,17 +73,7 @@ class QuickLookWindow: NSWindow {
         minSize = NSSize(width: 400, height: 300)
 
         let container = NSView(frame: NSRect(origin: .zero, size: windowRect.size))
-
-        if isImageFile(item) {
-            setupImagePreview(item, in: container)
-        } else if isMediaFile(item) {
-            setupMediaPreview(item, in: container)
-        } else if let content = loadTextContent(item), !content.isEmpty {
-            setupTextPreview(content, in: container)
-        } else {
-            setupIconPreview(item, in: container)
-        }
-
+        setupContent(item, in: container)
         self.contentView = container
         setupKeyMonitor()
     }
@@ -80,11 +85,60 @@ class QuickLookWindow: NSWindow {
     }
 
     override func close() {
+        player?.pause()
+        player = nil
         if let monitor = keyMonitor {
             NSEvent.removeMonitor(monitor)
             keyMonitor = nil
         }
         super.close()
+    }
+
+    // MARK: - 导航（上下键）
+
+    private func navigateNext() {
+        guard currentIdx + 1 < allItems.count else { return }
+        currentIdx += 1
+        let item = allItems[currentIdx]
+        update(with: item)
+        QuickLookWindow.onNavigate?(item)
+    }
+
+    private func navigatePrevious() {
+        guard currentIdx > 0 else { return }
+        currentIdx -= 1
+        let item = allItems[currentIdx]
+        update(with: item)
+        QuickLookWindow.onNavigate?(item)
+    }
+
+    // MARK: - 更新预览内容
+
+    func update(with item: FileItem) {
+        guard currentItem?.id != item.id else { return }
+        player?.pause()
+        player = nil
+        currentItem = item
+        title = item.name
+
+        // 清空旧内容，重建
+        guard let container = contentView else { return }
+        container.subviews.forEach { $0.removeFromSuperview() }
+        setupContent(item, in: container)
+    }
+
+    // MARK: - 内容构建
+
+    private func setupContent(_ item: FileItem, in container: NSView) {
+        if isImageFile(item) {
+            setupImagePreview(item, in: container)
+        } else if isMediaFile(item) {
+            setupMediaPreview(item, in: container)
+        } else if let content = loadTextContent(item), !content.isEmpty {
+            setupTextPreview(content, in: container)
+        } else {
+            setupIconPreview(item, in: container)
+        }
     }
 
     // MARK: - Image Preview
@@ -130,32 +184,24 @@ class QuickLookWindow: NSWindow {
         textView.isHorizontallyResizable = false
         textView.textContainer?.widthTracksTextView = true
         textView.sizeToFit()
-
-        // 设置 textView 宽度跟随 scrollView
         textView.translatesAutoresizingMaskIntoConstraints = false
+
         scrollView.documentView = textView
-
         container.addSubview(scrollView)
-
-        // 延迟让 textView 成为 firstResponder，使选择可用
-        DispatchQueue.main.async {
-            self.makeFirstResponder(textView)
-        }
     }
 
-    // MARK: - Media Preview (Video/Audio)
+    // MARK: - Media Preview
 
     private func setupMediaPreview(_ item: FileItem, in container: NSView) {
-        let player = AVPlayer(url: item.url)
+        let p = AVPlayer(url: item.url)
+        self.player = p
         let playerView = AVPlayerView()
-        playerView.player = player
+        playerView.player = p
         playerView.controlsStyle = .inline
         playerView.frame = container.bounds
         playerView.autoresizingMask = [.width, .height]
         container.addSubview(playerView)
-
-        // 自动播放
-        player.play()
+        p.play()
     }
 
     // MARK: - Icon Preview
@@ -172,23 +218,29 @@ class QuickLookWindow: NSWindow {
         container.addSubview(imageView)
     }
 
-    // MARK: - Key Monitor (Space 关闭、Escape 关闭)
+    // MARK: - Key Monitor（Space/ESC 关闭，↑↓ 切换文件）
 
     private func setupKeyMonitor() {
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
             guard let self = self, self.isVisible else { return event }
 
-            // Escape 关闭
-            if event.keyCode == 53 {
+            switch event.keyCode {
+            case 53: // Escape → 关闭
                 self.close()
                 QuickLookWindow.shared = nil
                 return nil
-            }
-            // Space 关闭（不让它传到全局 monitor 再开新窗口）
-            if event.keyCode == 49 {
+            case 49: // Space → 关闭
                 self.close()
                 QuickLookWindow.shared = nil
                 return nil
+            case 125: // ↓ → 下一个文件
+                self.navigateNext()
+                return nil
+            case 126: // ↑ → 上一个文件
+                self.navigatePrevious()
+                return nil
+            default:
+                break
             }
             return event
         }

@@ -1,0 +1,424 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		11742FA7CE43457DDBEFC7A5 /* MainWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A349F953798AADD5256AC75 /* MainWindowView.swift */; };
+		1B7AE099806A13FC8DE495B7 /* FileItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E02A5D513847337CCE4C82 /* FileItem.swift */; };
+		1C06310B2336D17BE0296767 /* PathBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99D53D2B5652F5011E7D35B6 /* PathBarView.swift */; };
+		4E2A2BD8D36540842ED0B289 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4965985CA5EE67742F2B0F22 /* Constants.swift */; };
+		564D6D46442CEEF4BA756392 /* FileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EFBC3608CB8F6C29D1855F2 /* FileService.swift */; };
+		5FC9F0CB2A4E077DFFF6EBA5 /* ToolbarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6D74AFB505D21CD2E54500E6 /* ToolbarView.swift */; };
+		6ED6410B4EF0479E3357DA67 /* TabBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11ECEA592F43A0117D3D230C /* TabBarView.swift */; };
+		8025E3889717E78DCBB75EBE /* IconGridView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C203CD0972526F0A4646AED /* IconGridView.swift */; };
+		8387372880C91A26364334C1 /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FEA24D41FA616BB8405053F /* Extensions.swift */; };
+		99CD2C6575760878B304E5E8 /* PreviewPanelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60F0895C63A46447A8FA05B9 /* PreviewPanelView.swift */; };
+		9B16FC56B2EA9C8E35A75AED /* AppIcon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 2749A47A1FB0FC9CE6C494B4 /* AppIcon.icns */; };
+		A14F3E97A5B76C241902449D /* FileTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 120C763F11AD58E5D40B193D /* FileTableView.swift */; };
+		A6906DAB8C5B65381D7AB1E7 /* FilePaneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECDC4B2CCE3F04A8AF76A29D /* FilePaneView.swift */; };
+		A7111EE3BBBEF325C5719377 /* PaneTabManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CD81BEB169D1CC7E2E3EE6B /* PaneTabManager.swift */; };
+		AECD034525BB4BA3B4E06174 /* NetMan-FinderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 37473F052B4F48D53F2CFBA5 /* NetMan-FinderApp.swift */; };
+		DE7497AB19E6D5D9BF9E5AA4 /* QuickLookWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3F8670C7AF705215CCC74C9 /* QuickLookWindow.swift */; };
+		E28921AFFFC5D56B4F3BCFAA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BE8FCF58B6EF86E08F242BFB /* Assets.xcassets */; };
+		EFBE31BC112E2677AA5D0B3B /* FilePaneViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 232BDB091D8F4CAC99645D40 /* FilePaneViewModel.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		11ECEA592F43A0117D3D230C /* TabBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBarView.swift; sourceTree = "<group>"; };
+		120C763F11AD58E5D40B193D /* FileTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileTableView.swift; sourceTree = "<group>"; };
+		232BDB091D8F4CAC99645D40 /* FilePaneViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePaneViewModel.swift; sourceTree = "<group>"; };
+		2749A47A1FB0FC9CE6C494B4 /* AppIcon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = AppIcon.icns; sourceTree = "<group>"; };
+		37473F052B4F48D53F2CFBA5 /* NetMan-FinderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NetMan-FinderApp.swift"; sourceTree = "<group>"; };
+		3EFBC3608CB8F6C29D1855F2 /* FileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileService.swift; sourceTree = "<group>"; };
+		4965985CA5EE67742F2B0F22 /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+		60F0895C63A46447A8FA05B9 /* PreviewPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewPanelView.swift; sourceTree = "<group>"; };
+		62F9F180D08E8007433479CD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6D74AFB505D21CD2E54500E6 /* ToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarView.swift; sourceTree = "<group>"; };
+		7C203CD0972526F0A4646AED /* IconGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconGridView.swift; sourceTree = "<group>"; };
+		8A349F953798AADD5256AC75 /* MainWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowView.swift; sourceTree = "<group>"; };
+		8CD81BEB169D1CC7E2E3EE6B /* PaneTabManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaneTabManager.swift; sourceTree = "<group>"; };
+		8E205072FEB9FAB4B8A1903E /* NetMan-Finder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "NetMan-Finder.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8FEA24D41FA616BB8405053F /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
+		99D53D2B5652F5011E7D35B6 /* PathBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathBarView.swift; sourceTree = "<group>"; };
+		A1E02A5D513847337CCE4C82 /* FileItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileItem.swift; sourceTree = "<group>"; };
+		A3F8670C7AF705215CCC74C9 /* QuickLookWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLookWindow.swift; sourceTree = "<group>"; };
+		BE8FCF58B6EF86E08F242BFB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D012012501CB7699865E2EAB /* NetMan-Finder.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "NetMan-Finder.entitlements"; sourceTree = "<group>"; };
+		ECDC4B2CCE3F04A8AF76A29D /* FilePaneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePaneView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		14CA65D3242D84FBE7D05EBF /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				3EFBC3608CB8F6C29D1855F2 /* FileService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		1F075540338A5D9697F19FC3 /* NetMan-Finder */ = {
+			isa = PBXGroup;
+			children = (
+				2749A47A1FB0FC9CE6C494B4 /* AppIcon.icns */,
+				BE8FCF58B6EF86E08F242BFB /* Assets.xcassets */,
+				62F9F180D08E8007433479CD /* Info.plist */,
+				D012012501CB7699865E2EAB /* NetMan-Finder.entitlements */,
+				37473F052B4F48D53F2CFBA5 /* NetMan-FinderApp.swift */,
+				4FFC0C9A744655E7B727ACA8 /* Models */,
+				14CA65D3242D84FBE7D05EBF /* Services */,
+				B437E2BFB6438BAEA09DBB42 /* Utils */,
+				4E385B9BBF7163962AEEE07F /* ViewModels */,
+				9DF2DF850E8A052C38A90534 /* Views */,
+			);
+			path = "NetMan-Finder";
+			sourceTree = "<group>";
+		};
+		4E385B9BBF7163962AEEE07F /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				232BDB091D8F4CAC99645D40 /* FilePaneViewModel.swift */,
+				8CD81BEB169D1CC7E2E3EE6B /* PaneTabManager.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		4FFC0C9A744655E7B727ACA8 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				A1E02A5D513847337CCE4C82 /* FileItem.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		9DF2DF850E8A052C38A90534 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				ECDC4B2CCE3F04A8AF76A29D /* FilePaneView.swift */,
+				120C763F11AD58E5D40B193D /* FileTableView.swift */,
+				7C203CD0972526F0A4646AED /* IconGridView.swift */,
+				8A349F953798AADD5256AC75 /* MainWindowView.swift */,
+				99D53D2B5652F5011E7D35B6 /* PathBarView.swift */,
+				60F0895C63A46447A8FA05B9 /* PreviewPanelView.swift */,
+				A3F8670C7AF705215CCC74C9 /* QuickLookWindow.swift */,
+				11ECEA592F43A0117D3D230C /* TabBarView.swift */,
+				6D74AFB505D21CD2E54500E6 /* ToolbarView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		A8923729B52A44A32B462CAA /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				8E205072FEB9FAB4B8A1903E /* NetMan-Finder.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B437E2BFB6438BAEA09DBB42 /* Utils */ = {
+			isa = PBXGroup;
+			children = (
+				4965985CA5EE67742F2B0F22 /* Constants.swift */,
+				8FEA24D41FA616BB8405053F /* Extensions.swift */,
+			);
+			path = Utils;
+			sourceTree = "<group>";
+		};
+		E97D501075E42089D21432BA = {
+			isa = PBXGroup;
+			children = (
+				1F075540338A5D9697F19FC3 /* NetMan-Finder */,
+				A8923729B52A44A32B462CAA /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		18BF435DCCE70C66129933E2 /* NetMan-Finder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6AD04BE46470B98E0F1934EF /* Build configuration list for PBXNativeTarget "NetMan-Finder" */;
+			buildPhases = (
+				C74A308A4E61EE4FD02D331F /* Sources */,
+				AFB413C354B1B302DE323CF7 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "NetMan-Finder";
+			packageProductDependencies = (
+			);
+			productName = "NetMan-Finder";
+			productReference = 8E205072FEB9FAB4B8A1903E /* NetMan-Finder.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D4513C106FA9401EEEC41F21 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					18BF435DCCE70C66129933E2 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 00CC37804F8454B5FBCE7F80 /* Build configuration list for PBXProject "NetMan-Finder" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = E97D501075E42089D21432BA;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A8923729B52A44A32B462CAA /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				18BF435DCCE70C66129933E2 /* NetMan-Finder */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AFB413C354B1B302DE323CF7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9B16FC56B2EA9C8E35A75AED /* AppIcon.icns in Resources */,
+				E28921AFFFC5D56B4F3BCFAA /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C74A308A4E61EE4FD02D331F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4E2A2BD8D36540842ED0B289 /* Constants.swift in Sources */,
+				8387372880C91A26364334C1 /* Extensions.swift in Sources */,
+				1B7AE099806A13FC8DE495B7 /* FileItem.swift in Sources */,
+				A6906DAB8C5B65381D7AB1E7 /* FilePaneView.swift in Sources */,
+				EFBE31BC112E2677AA5D0B3B /* FilePaneViewModel.swift in Sources */,
+				564D6D46442CEEF4BA756392 /* FileService.swift in Sources */,
+				A14F3E97A5B76C241902449D /* FileTableView.swift in Sources */,
+				8025E3889717E78DCBB75EBE /* IconGridView.swift in Sources */,
+				11742FA7CE43457DDBEFC7A5 /* MainWindowView.swift in Sources */,
+				AECD034525BB4BA3B4E06174 /* NetMan-FinderApp.swift in Sources */,
+				A7111EE3BBBEF325C5719377 /* PaneTabManager.swift in Sources */,
+				1C06310B2336D17BE0296767 /* PathBarView.swift in Sources */,
+				99CD2C6575760878B304E5E8 /* PreviewPanelView.swift in Sources */,
+				DE7497AB19E6D5D9BF9E5AA4 /* QuickLookWindow.swift in Sources */,
+				6ED6410B4EF0479E3357DA67 /* TabBarView.swift in Sources */,
+				5FC9F0CB2A4E077DFFF6EBA5 /* ToolbarView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		04A4886269762719842579C3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "NetMan-Finder/NetMan-Finder.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_FILE = "NetMan-Finder/Info.plist";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.xiaoximi.netman-finder";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		8314DCEAD161992CBC47D03B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = "NetMan-Finder/NetMan-Finder.entitlements";
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_FILE = "NetMan-Finder/Info.plist";
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.xiaoximi.netman-finder";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		98573EDD774B0F94B8F84781 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "NetMan-Finder/NetMan-Finder.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = "NetMan-Finder/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.xiaoximi.netman-finder";
+				PRODUCT_NAME = "NetMan-Finder";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		E19E74D16D2486DB2ABAC9E0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "NetMan-Finder/NetMan-Finder.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = "NetMan-Finder/Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.xiaoximi.netman-finder";
+				PRODUCT_NAME = "NetMan-Finder";
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		00CC37804F8454B5FBCE7F80 /* Build configuration list for PBXProject "NetMan-Finder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				8314DCEAD161992CBC47D03B /* Debug */,
+				04A4886269762719842579C3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6AD04BE46470B98E0F1934EF /* Build configuration list for PBXNativeTarget "NetMan-Finder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				98573EDD774B0F94B8F84781 /* Debug */,
+				E19E74D16D2486DB2ABAC9E0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = D4513C106FA9401EEEC41F21 /* Project object */;
+}

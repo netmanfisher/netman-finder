@@ -14,7 +14,13 @@ struct PathBarView: View {
                 viewModel.navigateUp()
             }) {
                 Image(systemName: "chevron.up")
-                    .font(.system(size: 12, weight: .medium))
+                    .font(.system(size: 10, weight: .semibold))
+                    .foregroundColor(.secondary)
+                    .frame(width: 20, height: 20)
+                    .background(
+                        RoundedRectangle(cornerRadius: 4)
+                            .fill(Color(nsColor: .controlColor))
+                    )
             }
             .buttonStyle(.plain)
             .help("返回上一级目录")
@@ -29,13 +35,15 @@ struct PathBarView: View {
                 .textFieldStyle(.plain)
                 .padding(.horizontal, 6)
                 .padding(.vertical, 3)
-                .background(Color(nsColor: .textBackgroundColor))
-                .cornerRadius(4)
+                .background(
+                    RoundedRectangle(cornerRadius: 4)
+                        .fill(Color(nsColor: .textBackgroundColor))
+                        .shadow(color: .black.opacity(0.06), radius: 1, y: 1)
+                )
                 .onAppear {
                     inputPath = viewModel.currentPath.path
                 }
             } else {
-                // 面包屑导航
                 BreadcrumbPath(path: viewModel.currentPath.path, onNavigate: { path in
                     viewModel.navigateToPath(path)
                 }, onDoubleClick: {
@@ -51,8 +59,8 @@ struct PathBarView: View {
                 showQuickAccess.toggle()
             }) {
                 Image(systemName: "star.fill")
-                    .foregroundColor(.yellow)
-                    .font(.system(size: 12))
+                    .foregroundColor(.orange)
+                    .font(.system(size: 10))
             }
             .buttonStyle(.plain)
             .help("快捷访问")
@@ -60,8 +68,8 @@ struct PathBarView: View {
                 QuickAccessMenu(viewModel: viewModel, isPresented: $showQuickAccess)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 5)
         .background(Color(nsColor: AppConstants.pathBarBg))
     }
 }
@@ -73,7 +81,6 @@ struct BreadcrumbPath: View {
     let onNavigate: (String) -> Void
     let onDoubleClick: () -> Void
 
-    /// 将路径拆分为可点击的段落
     private var segments: [(name: String, fullPath: String)] {
         var result: [(name: String, fullPath: String)] = []
         let components = path.split(separator: "/", omittingEmptySubsequences: false)
@@ -81,7 +88,6 @@ struct BreadcrumbPath: View {
 
         for (index, component) in components.enumerated() {
             if index == 0 {
-                // 第一个是根目录 "/"
                 accumulated = "/"
                 result.append((name: "/", fullPath: "/"))
             } else if !component.isEmpty {
@@ -94,28 +100,44 @@ struct BreadcrumbPath: View {
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 2) {
-                ForEach(Array(segments.enumerated()), id: \.offset) { index, segment in
-                    if index > 0 {
-                        Text("/")
-                            .font(.system(size: AppConstants.pathBarFontSize, weight: .regular))
-                            .foregroundColor(.secondary)
-                    }
-
-                    Button(action: {
-                        onNavigate(segment.fullPath)
-                    }) {
-                        Text(segment.name)
-                            .font(.system(size: AppConstants.pathBarFontSize, design: .monospaced))
-                            .foregroundColor(index == segments.count - 1 ? .primary : .blue)
-                            .lineLimit(1)
-                    }
-                    .buttonStyle(.plain)
+            HStack(spacing: 1) {
+                ForEach(segments.indices, id: \.self) { index in
+                    breadcrumbSegment(index: index)
                 }
             }
         }
         .onTapGesture(count: 2) {
             onDoubleClick()
+        }
+    }
+
+    @ViewBuilder
+    private func breadcrumbSegment(index: Int) -> some View {
+        let segment = segments[index]
+        let isLast = index == segments.count - 1
+
+        HStack(spacing: 1) {
+            if index > 0 {
+                Text("/")
+                    .font(.system(size: AppConstants.pathBarFontSize))
+                    .foregroundColor(Color(nsColor: .separatorColor))
+            }
+
+            Button(action: {
+                onNavigate(segment.fullPath)
+            }) {
+                Text(segment.name)
+                    .font(.system(size: AppConstants.pathBarFontSize, design: .monospaced))
+                    .foregroundColor(isLast ? .primary : .secondary)
+                    .lineLimit(1)
+                    .padding(.horizontal, 3)
+                    .padding(.vertical, 1)
+                    .background(
+                        RoundedRectangle(cornerRadius: 3)
+                            .fill(isLast ? Color.accentColor.opacity(0.08) : Color.clear)
+                    )
+            }
+            .buttonStyle(.plain)
         }
     }
 }
@@ -138,21 +160,18 @@ struct QuickAccessMenu: View {
                         Text(location.icon)
                             .font(.system(size: 14))
                         Text(location.label)
-                            .font(.system(size: 13))
+                            .font(.system(size: 12))
                         Spacer()
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .background(
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(Color.primary.opacity(0.05))
-                )
+                .cornerRadius(4)
             }
         }
-        .padding(8)
-        .frame(width: 200)
+        .padding(6)
+        .frame(width: 180)
     }
 }

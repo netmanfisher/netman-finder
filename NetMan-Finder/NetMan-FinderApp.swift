@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct FourPaneFinderApp: App {
+struct NetMan_FinderApp: App {
     init() {
         // 全局键盘监听：空格预览、Backspace 返回上级
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
@@ -31,6 +31,14 @@ struct FourPaneFinderApp: App {
     var body: some Scene {
         WindowGroup {
             MainWindowView()
+                .onAppear {
+                    // 自动保存窗口位置和大小
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                        if let window = NSApp.windows.first(where: { $0.isVisible && $0.title != "" }) {
+                            window.setFrameAutosaveName("NetManFinderMainWindow")
+                        }
+                    }
+                }
         }
         .windowStyle(.titleBar)
         .defaultSize(width: AppConstants.defaultWidth, height: AppConstants.defaultHeight)
@@ -41,8 +49,18 @@ struct FourPaneFinderApp: App {
                     NotificationCenter.default.post(name: .createFolder, object: nil)
                 }
                 .keyboardShortcut("n", modifiers: .command)
+
+                Button("新建标签页") {
+                    NotificationCenter.default.post(name: .newTab, object: nil)
+                }
+                .keyboardShortcut("t", modifiers: .command)
             }
             CommandGroup(after: .newItem) {
+                Button("关闭标签页") {
+                    NotificationCenter.default.post(name: .closeTab, object: nil)
+                }
+                .keyboardShortcut("w", modifiers: .command)
+
                 Button("显示隐藏文件") {
                     NotificationCenter.default.post(name: .toggleHiddenFiles, object: nil)
                 }
@@ -57,4 +75,8 @@ extension Notification.Name {
     static let navigateUp = Notification.Name("navigateUp")
     static let createFolder = Notification.Name("createFolder")
     static let toggleHiddenFiles = Notification.Name("toggleHiddenFiles")
+    static let previewNavigateNext = Notification.Name("previewNavigateNext")
+    static let previewNavigatePrevious = Notification.Name("previewNavigatePrevious")
+    static let newTab = Notification.Name("newTab")
+    static let closeTab = Notification.Name("closeTab")
 }

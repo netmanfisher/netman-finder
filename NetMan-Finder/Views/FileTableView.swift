@@ -10,6 +10,9 @@ struct FileTableView: NSViewRepresentable {
     let onFocus: () -> Void
     let onNavigateUp: () -> Void
     @ObservedObject var viewModel: FilePaneViewModel
+    var sortField: ToolbarView.SortField = .name
+    var sortAscending: Bool = true
+    var onSortChange: ((ToolbarView.SortField) -> Void)?
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
@@ -30,7 +33,7 @@ struct FileTableView: NSViewRepresentable {
         tableView.target = context.coordinator
         tableView.rowHeight = 24
         tableView.selectionHighlightStyle = .regular
-        tableView.allowsMultipleSelection = false
+        tableView.allowsMultipleSelection = true
         tableView.allowsEmptySelection = true
         tableView.backgroundColor = .clear
         tableView.registerForDraggedTypes([.fileURL])
@@ -82,6 +85,45 @@ struct FileTableView: NSViewRepresentable {
                 tableView.selectRowIndexes(IndexSet(), byExtendingSelection: false)
             }
         }
+
+        // 更新排序指示器
+        updateSortIndicator(tableView)
+    }
+
+    private func updateSortIndicator(_ tableView: NSTableView) {
+        // 清除所有列的指示器
+        for col in tableView.tableColumns {
+            tableView.setIndicatorImage(nil, in: col)
+        }
+
+        // 设置当前排序列的指示器
+        let targetIdentifier: String
+        switch sortField {
+        case .name: targetIdentifier = "name"
+        case .size: targetIdentifier = "size"
+        case .date: targetIdentifier = "date"
+        case .kind: targetIdentifier = "name" // kind 排序用 name 列
+        }
+
+        let image = NSImage(named: sortAscending ? NSImage.Name("NSAscendingSortIndicator") : NSImage.Name("NSDescendingSortIndicator"))
+        if image == nil {
+            // 自定义箭头
+            let arrow = NSTextField(labelWithString: sortAscending ? " ↑" : " ↓")
+            arrow.font = NSFont.systemFont(ofSize: 10, weight: .medium)
+            arrow.textColor = NSColor.secondaryLabelColor
+            arrow.sizeToFit()
+        }
+        for col in tableView.tableColumns {
+            if col.identifier.rawValue == targetIdentifier {
+                let indicator: NSImage
+                if sortAscending {
+                    indicator = NSImage(named: "NSAscendingSortIndicator") ?? NSImage()
+                } else {
+                    indicator = NSImage(named: "NSDescendingSortIndicator") ?? NSImage()
+                }
+                tableView.setIndicatorImage(indicator, in: col)
+            }
+        }
     }
 
     // MARK: - Coordinator
@@ -119,6 +161,32 @@ struct FileTableView: NSViewRepresentable {
 
             switch columnId {
             case "name":
+                // 分组分隔线（按类型排序时，不同类型之间显示）
+                if needsGroupSeparator(before: row) {
+                    let sep = NSView()
+                    sep.translatesAutoresizingMaskIntoConstraints = false
+                    sep.wantsLayer = true
+                    sep.layer?.backgroundColor = NSColor.separatorColor.cgColor
+                    cell.addSubview(sep)
+                    NSLayoutConstraint.activate([
+                        sep.topAnchor.constraint(equalTo: cell.topAnchor),
+                        sep.leadingAnchor.constraint(equalTo: cell.leadingAnchor),
+                        sep.trailingAnchor.constraint(equalTo: cell.trailingAnchor),
+                        sep.heightAnchor.constraint(equalToConstant: 1),
+                    ])
+
+                    // 分组标题
+                    let headerLabel = NSTextField(labelWithString: typeCategory(item))
+                    headerLabel.translatesAutoresizingMaskIntoConstraints = false
+                    headerLabel.font = NSFont.systemFont(ofSize: 10, weight: .semibold)
+                    headerLabel.textColor = NSColor.secondaryLabelColor
+                    cell.addSubview(headerLabel)
+                    NSLayoutConstraint.activate([
+                        headerLabel.topAnchor.constraint(equalTo: sep.bottomAnchor, constant: 2),
+                        headerLabel.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 6),
+                    ])
+                }
+
                 let iconView = NSImageView()
                 iconView.translatesAutoresizingMaskIntoConstraints = false
                 iconView.image = item.icon
@@ -131,14 +199,20 @@ struct FileTableView: NSViewRepresentable {
 
                 cell.addSubview(iconView)
                 cell.addSubview(label)
+
+                // 如果有分隔线，图标和名称往下移
+                let hasSep = needsGroupSeparator(before: row)
+                let topOffset: CGFloat = hasSep ? 16 : 0
+                let rowH: CGFloat = hasSep ? 40 : 24
+
                 NSLayoutConstraint.activate([
                     iconView.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 6),
-                    iconView.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+                    iconView.centerYAnchor.constraint(equalTo: cell.centerYAnchor, constant: topOffset / 2),
                     iconView.widthAnchor.constraint(equalToConstant: 18),
                     iconView.heightAnchor.constraint(equalToConstant: 18),
                     label.leadingAnchor.constraint(equalTo: iconView.trailingAnchor, constant: 6),
                     label.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -6),
-                    label.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+                    label.centerYAnchor.constraint(equalTo: cell.centerYAnchor, constant: topOffset / 2),
                 ])
 
             case "size":
@@ -169,6 +243,25 @@ struct FileTableView: NSViewRepresentable {
                 break
             }
             return cell
+        }
+
+        func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
+            if needsGroupSeparator(before: row) { return 40 }
+            return 24
+        }
+
+        // MARK: Column Header Click
+
+        func tableView(_ tableView: NSTableView, mouseDownInHeaderOf tableColumn: NSTableColumn) {
+            let colId = tableColumn.identifier.rawValue
+            let field: ToolbarView.SortField
+            switch colId {
+            case "name": field = .name
+            case "size": field = .size
+            case "date": field = .date
+            default: return
+            }
+            parent.onSortChange?(field)
         }
 
         func tableViewSelectionDidChange(_ notification: Notification) {
@@ -460,6 +553,35 @@ struct FileTableView: NSViewRepresentable {
                 targetDir = parent.viewModel.currentPath
             }
             return parent.onDropFiles(fileURLs, parent.viewModel)
+        }
+
+        // MARK: - 分组分隔线
+
+        private func needsGroupSeparator(before row: Int) -> Bool {
+            guard parent.sortField == .kind, row > 0, row < items.count else { return false }
+            return typeCategory(items[row]) != typeCategory(items[row - 1])
+        }
+
+        private func typeCategory(_ item: FileItem) -> String {
+            if item.isDirectory { return "文件夹" }
+            let ext = item.url.pathExtension.lowercased()
+            let imageExts: Set<String> = ["jpg", "jpeg", "png", "gif", "bmp", "tiff", "tif", "heic", "webp", "svg", "ico"]
+            let videoExts: Set<String> = ["mp4", "mov", "avi", "mkv", "wmv", "flv", "webm", "m4v", "3gp"]
+            let audioExts: Set<String> = ["mp3", "m4a", "wav", "aac", "flac", "ogg", "wma", "aiff"]
+            let docExts: Set<String> = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "md", "rtf", "csv"]
+            let codeExts: Set<String> = ["swift", "py", "js", "ts", "java", "c", "cpp", "h", "hpp", "html", "css", "json", "xml", "yaml", "yml", "sh", "bash", "go", "rs", "rb", "php", "sql", "vue", "jsx", "tsx"]
+            let archiveExts: Set<String> = ["zip", "rar", "7z", "tar", "gz", "dmg", "pkg"]
+            let appExts: Set<String> = ["app", "exe"]
+
+            if imageExts.contains(ext) { return "图片" }
+            if videoExts.contains(ext) { return "视频" }
+            if audioExts.contains(ext) { return "音频" }
+            if docExts.contains(ext) { return "文档" }
+            if codeExts.contains(ext) { return "代码" }
+            if archiveExts.contains(ext) { return "压缩包" }
+            if appExts.contains(ext) { return "应用程序" }
+            if ext.isEmpty { return "文件" }
+            return ".\(ext) 文件"
         }
     }
 }

@@ -12,6 +12,8 @@ class FilePaneViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var showHidden: Bool = false
     @Published var viewMode: ToolbarView.ViewMode = .list
+    @Published var sortField: ToolbarView.SortField = .name
+    @Published var sortAscending: Bool = true
 
     private var fileSystemSource: DispatchSourceFileSystemObject?
     private var monitoredFD: Int32 = -1
@@ -138,6 +140,16 @@ class FilePaneViewModel: ObservableObject {
         }
     }
 
+    func toggleSort(field: ToolbarView.SortField) {
+        if sortField == field {
+            sortAscending.toggle()
+        } else {
+            sortField = field
+            sortAscending = true
+        }
+        sortItems(by: sortField, ascending: sortAscending)
+    }
+
     // MARK: - File Operations
 
     func deleteSelectedItem() async {
@@ -195,6 +207,6 @@ class FilePaneViewModel: ObservableObject {
 
     func quickLookSelected() {
         guard let item = selectedItem else { return }
-        QuickLookWindow.show(item: item)
+        QuickLookWindow.show(item: item, items: items)
     }
 }

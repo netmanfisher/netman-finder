@@ -1,0 +1,396 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		26ACBBA7ADF4582CEE44B6CD /* PathBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5BFF8322A2F88A403C5DC87 /* PathBarView.swift */; };
+		2965A920BDFF0E3D0926605F /* FileTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A29A81BA548DF9078F1A09A9 /* FileTableView.swift */; };
+		3F717D61BEE833CEFFC47C6B /* Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA65FB7FAD320778A181C1B9 /* Extensions.swift */; };
+		40E190D0A394F92AFDE543F8 /* Constants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53DEE04B4C2886D8F3289ABC /* Constants.swift */; };
+		40E99036D9949D99D8671801 /* MainWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F31747472A0AF342187F7604 /* MainWindowView.swift */; };
+		77B77AEB0BC68E2553BF57EE /* FileItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21F74C4AB448112BAD915DBE /* FileItem.swift */; };
+		7CEB2C96B36E8F522B9EE028 /* FilePaneViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96A6E842C9B5EB4BD0B038C8 /* FilePaneViewModel.swift */; };
+		BDB7C22C03E4F9F979439D16 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 122F2C01B52991D1369B89B9 /* Assets.xcassets */; };
+		C0754544564FFDD809B9B731 /* FileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51B5D6AD4EE3C30BF00168CE /* FileService.swift */; };
+		C0F923379777680FAAF7271A /* FourPaneFinderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50DD60F69D355736956719AA /* FourPaneFinderApp.swift */; };
+		FB4681AC03434C109C8E6EC4 /* FilePaneView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8732CF096B6CCD667227D968 /* FilePaneView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		122F2C01B52991D1369B89B9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		21F74C4AB448112BAD915DBE /* FileItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileItem.swift; sourceTree = "<group>"; };
+		4272415B2A40E8EFD7D951DE /* FourPaneFinder.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = FourPaneFinder.entitlements; sourceTree = "<group>"; };
+		50DD60F69D355736956719AA /* FourPaneFinderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FourPaneFinderApp.swift; sourceTree = "<group>"; };
+		51B5D6AD4EE3C30BF00168CE /* FileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileService.swift; sourceTree = "<group>"; };
+		53DEE04B4C2886D8F3289ABC /* Constants.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Constants.swift; sourceTree = "<group>"; };
+		7FD07E4B931B2CDE3E5C719B /* FourPaneFinder.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FourPaneFinder.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8732CF096B6CCD667227D968 /* FilePaneView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePaneView.swift; sourceTree = "<group>"; };
+		943EAC5C8845508B68D621B6 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		96A6E842C9B5EB4BD0B038C8 /* FilePaneViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilePaneViewModel.swift; sourceTree = "<group>"; };
+		A29A81BA548DF9078F1A09A9 /* FileTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileTableView.swift; sourceTree = "<group>"; };
+		D5BFF8322A2F88A403C5DC87 /* PathBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathBarView.swift; sourceTree = "<group>"; };
+		EA65FB7FAD320778A181C1B9 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
+		F31747472A0AF342187F7604 /* MainWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		033699DD14C46EE84D0DD25F /* ViewModels */ = {
+			isa = PBXGroup;
+			children = (
+				96A6E842C9B5EB4BD0B038C8 /* FilePaneViewModel.swift */,
+			);
+			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		0BB1DF5DBB6DCA7A134AC9F4 /* FourPaneFinder */ = {
+			isa = PBXGroup;
+			children = (
+				122F2C01B52991D1369B89B9 /* Assets.xcassets */,
+				4272415B2A40E8EFD7D951DE /* FourPaneFinder.entitlements */,
+				50DD60F69D355736956719AA /* FourPaneFinderApp.swift */,
+				943EAC5C8845508B68D621B6 /* Info.plist */,
+				6CE7364206267FA20E526973 /* Models */,
+				A10839CEDD50FC6CD0CC1DF9 /* Services */,
+				3FC954448E8D4B6541CF55C6 /* Utils */,
+				033699DD14C46EE84D0DD25F /* ViewModels */,
+				2F0A01375D7EBB5D15A4689B /* Views */,
+			);
+			path = FourPaneFinder;
+			sourceTree = "<group>";
+		};
+		2F0A01375D7EBB5D15A4689B /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				8732CF096B6CCD667227D968 /* FilePaneView.swift */,
+				A29A81BA548DF9078F1A09A9 /* FileTableView.swift */,
+				F31747472A0AF342187F7604 /* MainWindowView.swift */,
+				D5BFF8322A2F88A403C5DC87 /* PathBarView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		3FC954448E8D4B6541CF55C6 /* Utils */ = {
+			isa = PBXGroup;
+			children = (
+				53DEE04B4C2886D8F3289ABC /* Constants.swift */,
+				EA65FB7FAD320778A181C1B9 /* Extensions.swift */,
+			);
+			path = Utils;
+			sourceTree = "<group>";
+		};
+		6CE7364206267FA20E526973 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				21F74C4AB448112BAD915DBE /* FileItem.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A10839CEDD50FC6CD0CC1DF9 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				51B5D6AD4EE3C30BF00168CE /* FileService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		E5AE1B681084BE6C4865FEE6 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7FD07E4B931B2CDE3E5C719B /* FourPaneFinder.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		EAFCC9E4A5E029E74702129D = {
+			isa = PBXGroup;
+			children = (
+				0BB1DF5DBB6DCA7A134AC9F4 /* FourPaneFinder */,
+				E5AE1B681084BE6C4865FEE6 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		6905142E699E4B749D9DCDE1 /* FourPaneFinder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F218DCB84538CBF75DC0B3DC /* Build configuration list for PBXNativeTarget "FourPaneFinder" */;
+			buildPhases = (
+				AC1DD38FDC97610109E0CA96 /* Sources */,
+				4060437487782CE626B22568 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FourPaneFinder;
+			packageProductDependencies = (
+			);
+			productName = FourPaneFinder;
+			productReference = 7FD07E4B931B2CDE3E5C719B /* FourPaneFinder.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		44F66F4D114CD776E0B2C4DA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					6905142E699E4B749D9DCDE1 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 50CEDD00A258D3DB7DA97629 /* Build configuration list for PBXProject "FourPaneFinder" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = EAFCC9E4A5E029E74702129D;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = E5AE1B681084BE6C4865FEE6 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				6905142E699E4B749D9DCDE1 /* FourPaneFinder */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4060437487782CE626B22568 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BDB7C22C03E4F9F979439D16 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AC1DD38FDC97610109E0CA96 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				40E190D0A394F92AFDE543F8 /* Constants.swift in Sources */,
+				3F717D61BEE833CEFFC47C6B /* Extensions.swift in Sources */,
+				77B77AEB0BC68E2553BF57EE /* FileItem.swift in Sources */,
+				FB4681AC03434C109C8E6EC4 /* FilePaneView.swift in Sources */,
+				7CEB2C96B36E8F522B9EE028 /* FilePaneViewModel.swift in Sources */,
+				C0754544564FFDD809B9B731 /* FileService.swift in Sources */,
+				2965A920BDFF0E3D0926605F /* FileTableView.swift in Sources */,
+				C0F923379777680FAAF7271A /* FourPaneFinderApp.swift in Sources */,
+				40E99036D9949D99D8671801 /* MainWindowView.swift in Sources */,
+				26ACBBA7ADF4582CEE44B6CD /* PathBarView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		655163451AC3C7A314EA9D21 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = FourPaneFinder/FourPaneFinder.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_FILE = FourPaneFinder/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoximi.fourpanefinder;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		68E62D07A5D80F760F36536F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = FourPaneFinder/FourPaneFinder.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = FourPaneFinder/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoximi.fourpanefinder;
+				PRODUCT_NAME = FourPaneFinder;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Debug;
+		};
+		E3B7103A42F7FB3937B8D4C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_ENTITLEMENTS = FourPaneFinder/FourPaneFinder.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_FILE = FourPaneFinder/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoximi.fourpanefinder;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		E3BFFC97846FBE35640F1C1B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = FourPaneFinder/FourPaneFinder.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				INFOPLIST_FILE = FourPaneFinder/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.xiaoximi.fourpanefinder;
+				PRODUCT_NAME = FourPaneFinder;
+				SDKROOT = macosx;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		50CEDD00A258D3DB7DA97629 /* Build configuration list for PBXProject "FourPaneFinder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E3B7103A42F7FB3937B8D4C9 /* Debug */,
+				655163451AC3C7A314EA9D21 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		F218DCB84538CBF75DC0B3DC /* Build configuration list for PBXNativeTarget "FourPaneFinder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				68E62D07A5D80F760F36536F /* Debug */,
+				E3BFFC97846FBE35640F1C1B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 44F66F4D114CD776E0B2C4DA /* Project object */;
+}

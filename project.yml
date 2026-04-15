@@ -1,0 +1,34 @@
+name: FourPaneFinder
+options:
+  bundleIdPrefix: com.xiaoximi
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Automatic
+    PRODUCT_BUNDLE_IDENTIFIER: com.xiaoximi.fourpanefinder
+    INFOPLIST_FILE: FourPaneFinder/Info.plist
+    CODE_SIGN_ENTITLEMENTS: FourPaneFinder/FourPaneFinder.entitlements
+    ENABLE_APP_SANDBOX: NO
+
+targets:
+  FourPaneFinder:
+    type: application
+    platform: macOS
+    sources:
+      - FourPaneFinder
+    settings:
+      base:
+        PRODUCT_NAME: FourPaneFinder
+        PRODUCT_BUNDLE_IDENTIFIER: com.xiaoximi.fourpanefinder
+        INFOPLIST_FILE: FourPaneFinder/Info.plist
+        CODE_SIGN_ENTITLEMENTS: FourPaneFinder/FourPaneFinder.entitlements
+        ENABLE_APP_SANDBOX: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_EMIT_LOC_STRINGS: YES

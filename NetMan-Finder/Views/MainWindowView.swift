@@ -203,6 +203,12 @@ struct MainWindowView: View {
             loadFavorites()
             setupNotificationObservers()
         }
+        // 焦点变化时同步激活窗格（修复首次点击不激活的问题）
+        .onChange(of: focusedPane) { newPane in
+            if let pane = newPane {
+                activePane = pane
+            }
+        }
         // 保存标签状态
         .onChange(of: topLeftTabs.currentPath) { _ in savePaths() }
         .onChange(of: topRightTabs.currentPath) { _ in savePaths() }

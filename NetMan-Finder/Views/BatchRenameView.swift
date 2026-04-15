@@ -13,7 +13,7 @@ struct BatchRenameView: View {
     @State private var prefix = ""
     @State private var suffix = ""
     @State private var startNumber = 1
-    @State private var numberDigits = 2
+    @State private var numberDigits = 1
     @State private var numberSeparator = " "
     @State private var numberPosition: NumberPosition = .prefix
     @State private var caseSensitive = false

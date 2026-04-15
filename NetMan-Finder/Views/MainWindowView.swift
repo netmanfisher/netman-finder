@@ -368,10 +368,44 @@ struct MainWindowView: View {
             let tm = activeTabManager()
             tm.closeTab(index: tm.activeTabIndex)
         }
+        // 全选：只发给活跃窗格的 coordinator
         NotificationCenter.default.addObserver(
             forName: .selectAllFiles, object: nil, queue: .main
         ) { [self] _ in
-            selectAllInActivePane()
+            let vm = activeViewModel()
+            NotificationCenter.default.post(name: .doSelectAll, object: ObjectIdentifier(vm))
+        }
+        // 拷贝：只在 MainWindowView 处理，不经过 coordinator
+        NotificationCenter.default.addObserver(
+            forName: .doCopy, object: nil, queue: .main
+        ) { [self] _ in
+            let vm = activeViewModel()
+            guard let item = vm.selectedItem else { return }
+            let pb = NSPasteboard.general
+            pb.clearContents()
+            pb.setData(item.url.dataRepresentation, forType: .fileURL)
+            pb.setString(item.url.path, forType: .string)
+        }
+        // 粘贴：只在 MainWindowView 处理，只粘贴到活跃窗格
+        NotificationCenter.default.addObserver(
+            forName: .doPaste, object: nil, queue: .main
+        ) { [self] _ in
+            let vm = activeViewModel()
+            guard let fileURLs = NSPasteboard.general.readObjects(
+                forClasses: [NSURL.self],
+                options: [.urlReadingFileURLsOnly: true]
+            ) as? [URL], !fileURLs.isEmpty else { return }
+            let destDir = vm.currentPath
+            Task { @MainActor in
+                for sourceURL in fileURLs {
+                    do {
+                        _ = try await FileService.copyItem(from: sourceURL, to: destDir)
+                    } catch {
+                        vm.errorMessage = "粘贴失败: \(error.localizedDescription)"
+                    }
+                }
+                vm.loadDirectory()
+            }
         }
 
         // QuickLook 导航回调
@@ -389,11 +423,6 @@ struct MainWindowView: View {
         topRightTabs.saveTabs(key: "pane2")
         bottomLeftTabs.saveTabs(key: "pane3")
         bottomRightTabs.saveTabs(key: "pane4")
-    }
-
-    private func selectAllInActivePane() {
-        // 通知 FileTableView 的 Coordinator 执行全选
-        NotificationCenter.default.post(name: .doSelectAll, object: nil)
     }
 
     private func saveFavorites() {

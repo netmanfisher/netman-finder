@@ -133,7 +133,8 @@ struct FileTableView: NSViewRepresentable {
         var items: [FileItem]
         weak var tableView: NSTableView?
         private var copiedURLs: [URL] = []
-        private var notificationObservers: [NSObjectProtocol] = []
+        private var savedSelectedItems: [FileItem] = []  // 菜单显示时保存的选中项
+        private var notificationObserver: NSObjectProtocol?
 
         init(_ parent: FileTableView) {
             self.parent = parent
@@ -143,49 +144,22 @@ struct FileTableView: NSViewRepresentable {
         }
 
         deinit {
-            for observer in notificationObservers {
+            if let observer = notificationObserver {
                 NotificationCenter.default.removeObserver(observer)
             }
         }
 
-        private func isActivePane() -> Bool {
-            guard let tv = tableView else { return false }
-            guard tv.window?.isKeyWindow == true else { return false }
-            // 活跃窗格：tableView 是窗口的 firstResponder
-            if tv.window?.firstResponder === tv { return true }
-            // 或者有选中行
-            let selectedInTV = tv.selectedRowIndexes
-            if !selectedInTV.isEmpty { return true }
-            return false
-        }
-
         private func setupNotificationObservers() {
-            let selectAllObserver = NotificationCenter.default.addObserver(
+            // 只有 selectAll 用通知（需要 NSTableView），copy/paste 由 MainWindowView 处理
+            notificationObserver = NotificationCenter.default.addObserver(
                 forName: .doSelectAll, object: nil, queue: .main
-            ) { [weak self] _ in
+            ) { [weak self] notification in
                 guard let self = self, let tv = self.tableView else { return }
-                guard self.isActivePane() else { return }
+                // 只响应对应 viewModel 的通知
+                guard let activeVMId = notification.object as? ObjectIdentifier,
+                      activeVMId == ObjectIdentifier(self.parent.viewModel) else { return }
                 tv.selectAll(nil)
             }
-            notificationObservers.append(selectAllObserver)
-
-            let copyObserver = NotificationCenter.default.addObserver(
-                forName: .doCopy, object: nil, queue: .main
-            ) { [weak self] _ in
-                guard let self = self else { return }
-                guard self.isActivePane() else { return }
-                self.contextCopy()
-            }
-            notificationObservers.append(copyObserver)
-
-            let pasteObserver = NotificationCenter.default.addObserver(
-                forName: .doPaste, object: nil, queue: .main
-            ) { [weak self] _ in
-                guard let self = self else { return }
-                guard self.isActivePane() else { return }
-                self.contextPaste()
-            }
-            notificationObservers.append(pasteObserver)
         }
 
         // MARK: DataSource
@@ -374,6 +348,9 @@ struct FileTableView: NSViewRepresentable {
             if row >= 0, row < items.count, !tableView.selectedRowIndexes.contains(row) {
                 tableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
             }
+
+            // 保存当前所有选中项（菜单操作时使用，避免菜单关闭后选中状态变化）
+            savedSelectedItems = tableView.selectedRowIndexes.sorted().compactMap { $0 < items.count ? items[$0] : nil }
 
             // 更新选中状态
             let selectedRows = tableView.selectedRowIndexes
@@ -575,10 +552,10 @@ struct FileTableView: NSViewRepresentable {
         }
 
         @objc private func contextTrash() {
-            guard let tableView = tableView else { return }
+            // 优先用菜单显示时保存的选中项，避免菜单关闭后选中状态丢失
             let selectedItems: [FileItem]
-            if tableView.selectedRowIndexes.count > 1 {
-                selectedItems = tableView.selectedRowIndexes.sorted().compactMap { $0 < items.count ? items[$0] : nil }
+            if savedSelectedItems.count > 1 {
+                selectedItems = savedSelectedItems
             } else if let item = parent.selectedItem {
                 selectedItems = [item]
             } else {

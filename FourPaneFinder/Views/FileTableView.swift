@@ -58,9 +58,6 @@ struct FileTableView: NSViewRepresentable {
         scrollView.documentView = tableView
         context.coordinator.tableView = tableView
 
-        // 注册键盘监听
-        context.coordinator.setupKeyMonitor(navigateUp: onNavigateUp)
-
         return scrollView
     }
 
@@ -93,44 +90,11 @@ struct FileTableView: NSViewRepresentable {
         var parent: FileTableView
         var items: [FileItem]
         weak var tableView: NSTableView?
-        private var keyMonitor: Any?
         private var copiedURLs: [URL] = []
 
         init(_ parent: FileTableView) {
             self.parent = parent
             self.items = parent.items
-        }
-
-        deinit {
-            if let monitor = keyMonitor {
-                NSEvent.removeMonitor(monitor)
-            }
-        }
-
-        // MARK: 键盘监听
-
-        func setupKeyMonitor(navigateUp: @escaping () -> Void) {
-            keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-                guard let self = self, let tv = self.tableView else { return event }
-
-                // 只在 tableView 是 first responder 时响应
-                guard let window = tv.window,
-                      window.firstResponder === tv || (window.firstResponder as? NSView)?.isDescendant(of: tv) == true else {
-                    return event
-                }
-
-                switch event.keyCode {
-                case 49: // Space
-                    self.quickLookSelected()
-                    return nil
-                case 51: // Backspace
-                    navigateUp()
-                    return nil
-                default:
-                    break
-                }
-                return event
-            }
         }
 
         // MARK: DataSource
@@ -227,16 +191,6 @@ struct FileTableView: NSViewRepresentable {
             parent.onDoubleClick(items[row])
         }
 
-        // MARK: Quick Look
-
-        func quickLookSelected() {
-            guard let item = parent.selectedItem else { return }
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/qlmanage")
-            process.arguments = ["-p", item.url.path]
-            try? process.run()
-        }
-
         // MARK: Context Menu
 
         func buildContextMenu() -> NSMenu {
@@ -278,6 +232,92 @@ struct FileTableView: NSViewRepresentable {
                 parent.selectedIndex = row
                 parent.selectedItem = items[row]
             }
+
+            // 动态更新"打开方式"子菜单
+            // 先移除旧的（tag=999 的项和它前面的分隔线）
+            if let oldIndex = menu.items.firstIndex(where: { $0.tag == 999 }) {
+                // 移除前面的分隔线
+                if oldIndex > 0, menu.items[oldIndex - 1].isSeparatorItem {
+                    menu.removeItem(at: oldIndex - 1)
+                }
+                menu.removeItem(at: menu.items.firstIndex(where: { $0.tag == 999 }) ?? 0)
+            }
+
+            // 如果选中的是文件（非文件夹），插入"打开方式"
+            if let item = parent.selectedItem, !item.isDirectory {
+                let openWithItem = NSMenuItem(title: "打开方式", action: nil, keyEquivalent: "")
+                openWithItem.tag = 999
+                openWithItem.submenu = buildOpenWithMenu(for: item.url)
+
+                // 插入到"打开"(index 0) 之后
+                menu.insertItem(NSMenuItem.separator(), at: 1)
+                menu.insertItem(openWithItem, at: 2)
+            }
+        }
+
+        // MARK: - 打开方式
+
+        private func buildOpenWithMenu(for url: URL) -> NSMenu {
+            let submenu = NSMenu()
+
+            // 获取所有能打开此文件的应用
+            let appURLs = NSWorkspace.shared.urlsForApplications(toOpen: url)
+            let defaultApp = NSWorkspace.shared.urlForApplication(toOpen: url)
+
+            // 默认应用放最前面
+            var seen = Set<String>()
+            if let defaultApp = defaultApp {
+                addAppItem(to: submenu, appURL: defaultApp, fileURL: url, isDefault: true)
+                seen.insert(defaultApp.path)
+                submenu.addItem(NSMenuItem.separator())
+            }
+
+            // 其他应用按名称排序
+            let sortedApps = appURLs.filter { !seen.contains($0.path) }
+                .sorted { getAppName($0).localizedStandardCompare(getAppName($1)) == .orderedAscending }
+
+            for appURL in sortedApps {
+                addAppItem(to: submenu, appURL: appURL, fileURL: url, isDefault: false)
+            }
+
+            if appURLs.isEmpty && defaultApp == nil {
+                let item = NSMenuItem(title: "无可用应用", action: nil, keyEquivalent: "")
+                item.isEnabled = false
+                submenu.addItem(item)
+            }
+
+            return submenu
+        }
+
+        private func addAppItem(to menu: NSMenu, appURL: URL, fileURL: URL, isDefault: Bool) {
+            let appName = getAppName(appURL)
+            let title = isDefault ? "\(appName) (默认)" : appName
+
+            let menuItem = NSMenuItem(title: title, action: #selector(contextOpenWith), keyEquivalent: "")
+            menuItem.target = self
+            menuItem.representedObject = ["appURL": appURL, "fileURL": fileURL]
+
+            // 获取应用图标
+            let icon = NSWorkspace.shared.icon(forFile: appURL.path)
+            icon.size = NSSize(width: 16, height: 16)
+            menuItem.image = icon
+
+            menu.addItem(menuItem)
+        }
+
+        private func getAppName(_ url: URL) -> String {
+            // /Applications/Xcode.app/Contents/MacOS/Xcode → Xcode
+            var name = url.deletingPathExtension().lastPathComponent
+            if name.isEmpty { name = url.lastPathComponent }
+            return name
+        }
+
+        @objc private func contextOpenWith(_ sender: NSMenuItem) {
+            guard let dict = sender.representedObject as? [String: URL],
+                  let appURL = dict["appURL"],
+                  let fileURL = dict["fileURL"] else { return }
+
+            NSWorkspace.shared.open([fileURL], withApplicationAt: appURL, configuration: NSWorkspace.OpenConfiguration())
         }
 
         @objc private func contextOpen() {

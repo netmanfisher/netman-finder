@@ -10,6 +10,8 @@ class FilePaneViewModel: ObservableObject {
     @Published var selectedIndex: Int?
     @Published var isLoading = false
     @Published var errorMessage: String?
+    @Published var showHidden: Bool = false
+    @Published var viewMode: ToolbarView.ViewMode = .list
 
     private var fileSystemSource: DispatchSourceFileSystemObject?
     private var monitoredFD: Int32 = -1
@@ -29,9 +31,10 @@ class FilePaneViewModel: ObservableObject {
         selectedItem = nil
         selectedIndex = nil
 
+        let shouldShowHidden = showHidden
         Task {
             let loadedItems = await Task.detached {
-                Self.loadItems(targetURL)
+                Self.loadItems(targetURL, showHidden: shouldShowHidden)
             }.value
 
             self.currentPath = targetURL
@@ -42,15 +45,15 @@ class FilePaneViewModel: ObservableObject {
         }
     }
 
-    private nonisolated static func loadItems(_ url: URL) -> [FileItem] {
+    private nonisolated static func loadItems(_ url: URL, showHidden: Bool) -> [FileItem] {
         guard let contents = try? FileManager.default.contentsOfDirectory(
             at: url,
             includingPropertiesForKeys: [.isDirectoryKey, .fileSizeKey, .contentModificationDateKey],
             options: .skipsSubdirectoryDescendants
         ) else { return [] }
 
-        let visible = contents.filter { !$0.lastPathComponent.hasPrefix(".") }
-        let fileItems = visible.map { FileItem(url: $0) }
+        let filtered = showHidden ? contents : contents.filter { !$0.lastPathComponent.hasPrefix(".") }
+        let fileItems = filtered.map { FileItem(url: $0) }
 
         return fileItems.sorted { a, b in
             if a.isDirectory != b.isDirectory { return a.isDirectory }
@@ -107,9 +110,31 @@ class FilePaneViewModel: ObservableObject {
 
     private func reloadIfNeeded(path: String) {
         let url = URL(fileURLWithPath: path)
-        let newItems = Self.loadItems(url)
+        let newItems = Self.loadItems(url, showHidden: showHidden)
         if items.map(\.id) != newItems.map(\.id) {
             items = newItems
+        }
+    }
+
+    // MARK: - Sorting
+
+    func sortItems(by field: ToolbarView.SortField, ascending: Bool) {
+        items.sort { a, b in
+            // 文件夹始终在前
+            if a.isDirectory != b.isDirectory { return a.isDirectory }
+
+            let result: Bool
+            switch field {
+            case .name:
+                result = a.name.localizedStandardCompare(b.name) == .orderedAscending
+            case .size:
+                result = (a.fileSize ?? 0) < (b.fileSize ?? 0)
+            case .date:
+                result = (a.modificationDate ?? .distantPast) < (b.modificationDate ?? .distantPast)
+            case .kind:
+                result = a.url.pathExtension.localizedStandardCompare(b.url.pathExtension) == .orderedAscending
+            }
+            return ascending ? result : !result
         }
     }
 
@@ -164,5 +189,12 @@ class FilePaneViewModel: ObservableObject {
         guard let item = selectedItem else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(item.url.path, forType: .string)
+    }
+
+    // MARK: - Quick Look
+
+    func quickLookSelected() {
+        guard let item = selectedItem else { return }
+        QuickLookWindow.show(item: item)
     }
 }

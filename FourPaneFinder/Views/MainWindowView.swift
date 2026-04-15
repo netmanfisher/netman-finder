@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// 主窗口：左侧导航 + 2x2 四窗格布局
+/// 主窗口：左侧导航 + 工具栏 + 2x2 四窗格布局 + 右侧预览
 struct MainWindowView: View {
     @StateObject private var topLeftVM = FilePaneViewModel()
     @StateObject private var topRightVM = FilePaneViewModel()
@@ -9,6 +9,10 @@ struct MainWindowView: View {
 
     @State private var activePane: ActivePane = .topLeft
     @FocusState private var focusedPane: ActivePane?
+
+    // 工具栏状态
+    @State private var sortField: ToolbarView.SortField = .name
+    @State private var sortAscending = true
 
     // 侧边栏收藏（可自定义）
     @AppStorage("sidebarFavorites") private var favoritesData: Data = Data()
@@ -19,34 +23,65 @@ struct MainWindowView: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
-            // 左侧导航栏
-            SidebarView(
-                favorites: $favorites,
-                onNavigate: { path in
-                    activeViewModel().navigateToPath(path)
-                }
+        VStack(spacing: 0) {
+            // 顶部工具栏
+            ToolbarView(
+                viewMode: Binding(
+                    get: { activeViewModel().viewMode },
+                    set: { activeViewModel().viewMode = $0 }
+                ),
+                sortField: $sortField,
+                sortAscending: $sortAscending,
+                onNewFolder: { newFolderAction() },
+                onToggleHidden: { toggleHiddenFiles() }
             )
 
             Divider()
 
-            // 右侧 2x2 窗格
-            VStack(spacing: 1) {
-                HStack(spacing: 1) {
-                    makePane(vm: topLeftVM, pane: .topLeft)
-                    makePane(vm: topRightVM, pane: .topRight)
+            HStack(spacing: 0) {
+                // 左侧：收藏(上) + 预览(下)
+                VStack(spacing: 0) {
+                    // 上部：收藏导航
+                    SidebarView(
+                        favorites: $favorites,
+                        onNavigate: { path in
+                            activeViewModel().navigateToPath(path)
+                        }
+                    )
+
+                    Divider()
+
+                    // 下部：预览面板
+                    PreviewPanelView(
+                        item: activeViewModel().selectedItem,
+                        currentPath: activeViewModel().currentPath.path
+                    )
                 }
-                HStack(spacing: 1) {
-                    makePane(vm: bottomLeftVM, pane: .bottomLeft)
-                    makePane(vm: bottomRightVM, pane: .bottomRight)
+                .frame(width: 220)
+
+                Divider()
+
+                // 右侧 2x2 窗格（占满剩余空间）
+                VStack(spacing: 1) {
+                    HStack(spacing: 1) {
+                        makePane(vm: topLeftVM, pane: .topLeft)
+                        makePane(vm: topRightVM, pane: .topRight)
+                    }
+                    HStack(spacing: 1) {
+                        makePane(vm: bottomLeftVM, pane: .bottomLeft)
+                        makePane(vm: bottomRightVM, pane: .bottomRight)
+                    }
                 }
+                .background(Color(nsColor: .separatorColor))
             }
-            .background(Color(nsColor: .separatorColor))
         }
         .onAppear {
             focusedPane = .topLeft
             loadFavorites()
+            setupNotificationObservers()
         }
+        .onChange(of: sortField) { _ in applySortToAll() }
+        .onChange(of: sortAscending) { _ in applySortToAll() }
     }
 
     // MARK: - Pane Builder
@@ -56,6 +91,7 @@ struct MainWindowView: View {
         FilePaneView(
             viewModel: vm,
             isActive: activePane == pane,
+            viewMode: vm.viewMode,
             onFocus: {
                 activePane = pane
                 focusedPane = pane
@@ -73,6 +109,43 @@ struct MainWindowView: View {
         case .topRight: return topRightVM
         case .bottomLeft: return bottomLeftVM
         case .bottomRight: return bottomRightVM
+        }
+    }
+
+    // MARK: - Actions
+
+    private func newFolderAction() {
+        let alert = NSAlert()
+        alert.messageText = "新建文件夹"
+        alert.informativeText = "请输入文件夹名称："
+        alert.addButton(withTitle: "创建")
+        alert.addButton(withTitle: "取消")
+
+        let input = NSTextField(frame: NSRect(x: 0, y: 0, width: 240, height: 24))
+        input.stringValue = "未命名文件夹"
+        alert.accessoryView = input
+
+        guard let window = NSApp.keyWindow else { return }
+        alert.beginSheetModal(for: window) { response in
+            if response == .alertFirstButtonReturn {
+                let name = input.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !name.isEmpty else { return }
+                Task { @MainActor in
+                    await activeViewModel().createFolder(name: name)
+                }
+            }
+        }
+    }
+
+    private func toggleHiddenFiles() {
+        let vm = activeViewModel()
+        vm.showHidden.toggle()
+        vm.loadDirectory()
+    }
+
+    private func applySortToAll() {
+        for vm in [topLeftVM, topRightVM, bottomLeftVM, bottomRightVM] {
+            vm.sortItems(by: sortField, ascending: sortAscending)
         }
     }
 
@@ -104,6 +177,34 @@ struct MainWindowView: View {
     private func loadFavorites() {
         if let decoded = try? JSONDecoder().decode([SidebarItem].self, from: favoritesData), !decoded.isEmpty {
             favorites = decoded
+        }
+    }
+
+    // MARK: - Notification Observers (Space / Backspace)
+
+    private func setupNotificationObservers() {
+        NotificationCenter.default.addObserver(
+            forName: .quickLookSelected, object: nil, queue: .main
+        ) { [self] _ in
+            activeViewModel().quickLookSelected()
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: .navigateUp, object: nil, queue: .main
+        ) { [self] _ in
+            activeViewModel().navigateUp()
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: .createFolder, object: nil, queue: .main
+        ) { [self] _ in
+            newFolderAction()
+        }
+
+        NotificationCenter.default.addObserver(
+            forName: .toggleHiddenFiles, object: nil, queue: .main
+        ) { [self] _ in
+            toggleHiddenFiles()
         }
     }
 
@@ -149,13 +250,27 @@ struct SidebarView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // 标题
-            Text("收藏")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(.secondary)
-                .padding(.horizontal, 12)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
+            // 标题 + 添加按钮
+            HStack {
+                Text("收藏")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(.secondary)
+                Spacer()
+                Button(action: {
+                    newName = ""
+                    newPath = ""
+                    showAddSheet = true
+                }) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help("添加收藏")
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 10)
+            .padding(.bottom, 6)
 
             // 收藏列表
             List {
@@ -183,30 +298,8 @@ struct SidebarView: View {
                 }
             }
             .listStyle(.sidebar)
-            .frame(width: 160)
-
-            Spacer()
-
-            // 添加按钮
-            Button(action: {
-                newName = ""
-                newPath = ""
-                showAddSheet = true
-            }) {
-                HStack(spacing: 4) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 11))
-                    Text("添加收藏")
-                        .font(.system(size: 12))
-                }
-                .foregroundColor(.secondary)
-                .padding(.horizontal, 12)
-                .padding(.bottom, 12)
-            }
-            .buttonStyle(.plain)
         }
         .background(Color(nsColor: .controlBackgroundColor))
-        .frame(minWidth: 140, maxWidth: 180)
         .sheet(isPresented: $showAddSheet) {
             VStack(spacing: 12) {
                 Text("添加收藏")

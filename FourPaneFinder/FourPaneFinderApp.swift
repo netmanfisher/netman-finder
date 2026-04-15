@@ -2,6 +2,32 @@ import SwiftUI
 
 @main
 struct FourPaneFinderApp: App {
+    init() {
+        // 全局键盘监听：空格预览、Backspace 返回上级
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            // 如果 QuickLook 窗口正在显示，不拦截（让 QuickLook 自己处理）
+            if let keyWindow = NSApp.keyWindow, keyWindow is QuickLookWindow {
+                return event
+            }
+            // 如果正在编辑文本框，不拦截
+            if NSApp.keyWindow?.firstResponder is NSText {
+                return event
+            }
+
+            switch event.keyCode {
+            case 49: // Space → Quick Look 预览
+                NotificationCenter.default.post(name: .quickLookSelected, object: nil)
+                return nil
+            case 51: // Backspace → 返回上级
+                NotificationCenter.default.post(name: .navigateUp, object: nil)
+                return nil
+            default:
+                break
+            }
+            return event
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             MainWindowView()
@@ -10,15 +36,12 @@ struct FourPaneFinderApp: App {
         .defaultSize(width: AppConstants.defaultWidth, height: AppConstants.defaultHeight)
         .windowToolbarStyle(.unified(showsTitle: true))
         .commands {
-            // 替换 File 菜单部分，添加自定义快捷键
             CommandGroup(replacing: .newItem) {
                 Button("新建文件夹") {
-                    // 发送通知，由当前活跃窗格处理
                     NotificationCenter.default.post(name: .createFolder, object: nil)
                 }
                 .keyboardShortcut("n", modifiers: .command)
             }
-
             CommandGroup(after: .newItem) {
                 Button("显示隐藏文件") {
                     NotificationCenter.default.post(name: .toggleHiddenFiles, object: nil)
@@ -29,9 +52,9 @@ struct FourPaneFinderApp: App {
     }
 }
 
-// MARK: - Notification Names
-
 extension Notification.Name {
+    static let quickLookSelected = Notification.Name("quickLookSelected")
+    static let navigateUp = Notification.Name("navigateUp")
     static let createFolder = Notification.Name("createFolder")
     static let toggleHiddenFiles = Notification.Name("toggleHiddenFiles")
 }

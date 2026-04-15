@@ -5,6 +5,7 @@ import AppKit
 struct FilePaneView: View {
     @ObservedObject var viewModel: FilePaneViewModel
     let isActive: Bool
+    let viewMode: ToolbarView.ViewMode
     let onFocus: () -> Void
     let onDropFiles: ([URL], FilePaneViewModel) -> Bool
     let onNavigateUp: () -> Void
@@ -28,16 +29,7 @@ struct FilePaneView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
-                FileTableView(
-                    items: viewModel.items,
-                    selectedIndex: $viewModel.selectedIndex,
-                    selectedItem: $viewModel.selectedItem,
-                    onDoubleClick: { item in handleDoubleClick(item) },
-                    onDropFiles: onDropFiles,
-                    onFocus: onFocus,
-                    onNavigateUp: onNavigateUp,
-                    viewModel: viewModel
-                )
+                contentView
             }
         }
         .background(Color(nsColor: AppConstants.backgroundColor))
@@ -55,11 +47,36 @@ struct FilePaneView: View {
         }
     }
 
+    @ViewBuilder
+    private var contentView: some View {
+        switch viewMode {
+        case .list:
+            FileTableView(
+                items: viewModel.items,
+                selectedIndex: $viewModel.selectedIndex,
+                selectedItem: $viewModel.selectedItem,
+                onDoubleClick: { item in handleDoubleClick(item) },
+                onDropFiles: onDropFiles,
+                onFocus: onFocus,
+                onNavigateUp: onNavigateUp,
+                viewModel: viewModel
+            )
+        case .icon:
+            IconGridView(
+                items: viewModel.items,
+                selectedIndex: $viewModel.selectedIndex,
+                selectedItem: $viewModel.selectedItem,
+                onDoubleClick: { item in handleDoubleClick(item) },
+                onFocus: onFocus,
+                viewModel: viewModel
+            )
+        }
+    }
+
     private func handleDoubleClick(_ item: FileItem) {
         if item.isDirectory {
             viewModel.navigateInto(item)
         } else {
-            // Space 预览用 qlmanage
             NSWorkspace.shared.open(item.url)
         }
     }

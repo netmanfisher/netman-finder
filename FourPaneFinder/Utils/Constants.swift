@@ -8,7 +8,7 @@ enum AppConstants {
     static let minPaneWidth: CGFloat = 200
 
     // MARK: - Colors
-    static let focusBorderColor = NSColor.systemBlue
+    static let focusBorderColor = NSColor.systemRed
     static let focusBorderWidth: CGFloat = 2
     static let unfocusBorderWidth: CGFloat = 1
     static let unfocusBorderColor = NSColor.separatorColor

@@ -17,6 +17,11 @@ struct FilePaneView: View {
             // 标签内容 — 切换标签时重建
             paneContent
                 .id(tabManager.activeTabIndex)
+                .onAppear {
+                    if tabManager.activeViewModel.items.isEmpty {
+                        tabManager.activeViewModel.loadDirectory()
+                    }
+                }
         }
         .background(Color(nsColor: AppConstants.backgroundColor))
         .overlay(

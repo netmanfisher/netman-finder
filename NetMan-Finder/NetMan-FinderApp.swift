@@ -21,6 +21,12 @@ struct NetMan_FinderApp: App {
             case 51: // Backspace → 返回上级
                 NotificationCenter.default.post(name: .navigateUp, object: nil)
                 return nil
+            case 125: // Down → 选择下一个文件
+                NotificationCenter.default.post(name: .selectNextFile, object: nil)
+                return nil
+            case 126: // Up → 选择上一个文件
+                NotificationCenter.default.post(name: .selectPreviousFile, object: nil)
+                return nil
             default:
                 break
             }
@@ -99,4 +105,6 @@ extension Notification.Name {
     static let doSelectAll = Notification.Name("doSelectAll")
     static let doCopy = Notification.Name("doCopy")
     static let doPaste = Notification.Name("doPaste")
+    static let selectNextFile = Notification.Name("selectNextFile")
+    static let selectPreviousFile = Notification.Name("selectPreviousFile")
 }

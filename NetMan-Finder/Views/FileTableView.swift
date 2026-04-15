@@ -1,6 +1,19 @@
 import SwiftUI
 import AppKit
 
+/// 支持 firstResponder 的 NSTableView：点击后自动获取焦点，使上下键导航生效
+class FocusableTableView: NSTableView {
+    override func mouseDown(with event: NSEvent) {
+        super.mouseDown(with: event)
+        // 延迟抢焦点，等 SwiftUI 焦点处理完
+        DispatchQueue.main.async {
+            if let window = self.window, window.firstResponder !== self {
+                window.makeFirstResponder(self)
+            }
+        }
+    }
+}
+
 struct FileTableView: NSViewRepresentable {
     let items: [FileItem]
     @Binding var selectedIndex: Int?
@@ -24,7 +37,7 @@ struct FileTableView: NSViewRepresentable {
         scrollView.autohidesScrollers = true
         scrollView.borderType = .noBorder
 
-        let tableView = NSTableView()
+        let tableView = FocusableTableView()
         tableView.style = .plain
         tableView.usesAlternatingRowBackgroundColors = true
         tableView.dataSource = context.coordinator

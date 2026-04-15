@@ -416,6 +416,33 @@ struct MainWindowView: View {
                 vm.selectedItem = item
             }
         }
+
+        // 上下键切换文件
+        NotificationCenter.default.addObserver(
+            forName: .selectNextFile, object: nil, queue: .main
+        ) { [self] _ in
+            navigateSelection(delta: 1)
+        }
+        NotificationCenter.default.addObserver(
+            forName: .selectPreviousFile, object: nil, queue: .main
+        ) { [self] _ in
+            navigateSelection(delta: -1)
+        }
+    }
+
+    private func navigateSelection(delta: Int) {
+        let vm = activeViewModel()
+        let displayed = vm.displayedItems
+        guard !displayed.isEmpty else { return }
+        var newIndex: Int
+        if let current = vm.selectedIndex {
+            newIndex = current + delta
+            newIndex = max(0, min(displayed.count - 1, newIndex))
+        } else {
+            newIndex = delta > 0 ? 0 : displayed.count - 1
+        }
+        vm.selectedIndex = newIndex
+        vm.selectedItem = displayed[newIndex]
     }
 
     private func savePaths() {

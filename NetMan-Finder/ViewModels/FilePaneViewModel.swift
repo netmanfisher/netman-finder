@@ -219,4 +219,22 @@ class FilePaneViewModel: ObservableObject {
         guard let item = selectedItem else { return }
         QuickLookWindow.show(item: item, items: items)
     }
+
+    // MARK: - Batch Rename
+
+    func batchRename(_ renames: [FileItem: String]) async {
+        var errors: [String] = []
+        for (item, newName) in renames {
+            guard newName != item.name, !newName.isEmpty else { continue }
+            do {
+                _ = try await FileService.renameItem(at: item.url, to: newName)
+            } catch {
+                errors.append("\(item.name) → \(newName): \(error.localizedDescription)")
+            }
+        }
+        if !errors.isEmpty {
+            errorMessage = "批量重命名部分失败:\n" + errors.joined(separator: "\n")
+        }
+        loadDirectory()
+    }
 }

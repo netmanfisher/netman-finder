@@ -299,6 +299,7 @@ struct FileTableView: NSViewRepresentable {
                 ("---", #selector(doNothing), ""),
                 ("新建文件夹", #selector(contextNewFolder), ""),
                 ("重命名", #selector(contextRename), ""),
+                ("批量重命名…", #selector(contextBatchRename), ""),
                 ("---", #selector(doNothing), ""),
                 ("移至废纸篓", #selector(contextTrash), ""),
             ]
@@ -522,6 +523,47 @@ struct FileTableView: NSViewRepresentable {
                     }
                 }
             }
+        }
+
+        // MARK: - 批量重命名
+
+        @objc private func contextBatchRename() {
+            guard let tableView = tableView else { return }
+            let selectedItems: [FileItem]
+            if tableView.selectedRowIndexes.count > 1 {
+                selectedItems = tableView.selectedRowIndexes.sorted().map { items[$0] }
+            } else if let item = parent.selectedItem {
+                selectedItems = [item]
+            } else {
+                return
+            }
+
+            let vm = parent.viewModel
+            let directory = MainActor.assumeIsolated { vm.currentPath }
+
+            // 创建托管窗口来显示 Sheet
+            guard let window = NSApp.keyWindow else { return }
+
+            let hostingView = NSHostingView(rootView: BatchRenameView(
+                items: selectedItems,
+                directory: directory,
+                onRename: { renames in
+                    Task { @MainActor in
+                        await vm.batchRename(renames)
+                    }
+                }
+            ))
+
+            let panel = NSPanel(
+                contentRect: NSRect(x: 0, y: 0, width: 560, height: 480),
+                styleMask: [.titled, .closable],
+                backing: .buffered,
+                defer: false
+            )
+            panel.title = "批量重命名"
+            panel.contentView = hostingView
+            panel.center()
+            panel.makeKeyAndOrderFront(nil)
         }
 
         // MARK: Drag & Drop

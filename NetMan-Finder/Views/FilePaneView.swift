@@ -107,8 +107,11 @@ struct FilePaneView: View {
     }
 
     private func handleDoubleClick(_ item: FileItem) {
+        let vm = tabManager.activeViewModel
         if item.isDirectory {
-            tabManager.activeViewModel.navigateInto(item)
+            vm.navigateInto(item)
+        } else if ArchiveService.isArchive(item.url) {
+            Task { await vm.browseArchive(item) }
         } else {
             NSWorkspace.shared.open(item.url)
         }

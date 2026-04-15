@@ -379,6 +379,19 @@ struct FileTableView: NSViewRepresentable {
                 menu.insertItem(NSMenuItem.separator(), at: 1)
                 menu.insertItem(openWithItem, at: 2)
             }
+
+            // 动态插入/移除"浏览压缩包"菜单项
+            if let oldArchiveIndex = menu.items.firstIndex(where: { $0.tag == 998 }) {
+                menu.removeItem(at: oldArchiveIndex)
+            }
+            if let item = parent.selectedItem, !item.isDirectory, ArchiveService.isArchive(item.url) {
+                let archiveItem = NSMenuItem(title: "浏览压缩包", action: #selector(contextBrowseArchive), keyEquivalent: "")
+                archiveItem.tag = 998
+                archiveItem.target = self
+                // 插入到"打开"之后（考虑"打开方式"可能已插入的情况）
+                let insertIndex = menu.items.firstIndex(where: { $0.tag == 999 }) ?? 0
+                menu.insertItem(archiveItem, at: insertIndex + 1)
+            }
         }
 
         // MARK: - 打开方式
@@ -449,6 +462,13 @@ struct FileTableView: NSViewRepresentable {
         @objc private func contextOpen() {
             guard let item = parent.selectedItem else { return }
             parent.onDoubleClick(item)
+        }
+
+        @objc private func contextBrowseArchive() {
+            guard let item = parent.selectedItem else { return }
+            Task { @MainActor in
+                await parent.viewModel.browseArchive(item)
+            }
         }
 
         @objc func contextCopy() {

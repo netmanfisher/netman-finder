@@ -45,6 +45,11 @@ struct PathBarView: View {
                     inputPath = viewModel.currentPath.path
                 }
             } else {
+                // 压缩包浏览模式指示
+                if viewModel.isBrowsingArchive {
+                    archiveBreadcrumb
+                }
+
                 BreadcrumbPath(path: viewModel.currentPath.path, onNavigate: { path in
                     viewModel.navigateToPath(path)
                 }, onDoubleClick: {
@@ -104,6 +109,32 @@ struct PathBarView: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 5)
         .background(Color(nsColor: AppConstants.pathBarBg))
+    }
+
+    // MARK: - 压缩包浏览指示器
+
+    @ViewBuilder
+    private var archiveBreadcrumb: some View {
+        Button(action: {
+            viewModel.navigateUp()
+        }) {
+            HStack(spacing: 3) {
+                Image(systemName: "doc.zipper")
+                    .font(.system(size: 9))
+                Text(viewModel.archiveName)
+                    .font(.system(size: AppConstants.pathBarFontSize))
+                    .lineLimit(1)
+            }
+            .foregroundColor(.white)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(Color.accentColor.opacity(0.75))
+            )
+        }
+        .buttonStyle(.plain)
+        .help("点击退出压缩包浏览")
     }
 }
 

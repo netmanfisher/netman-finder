@@ -18,6 +18,11 @@ class FilePaneViewModel: ObservableObject {
     // 搜索/过滤
     @Published var searchQuery: String = ""
 
+    // 压缩包浏览状态
+    @Published var isBrowsingArchive: Bool = false
+    @Published var archiveName: String = ""
+    private var archiveOriginalPath: URL?
+
     private var fileSystemSource: DispatchSourceFileSystemObject?
     private var monitoredFD: Int32 = -1
 
@@ -79,13 +84,42 @@ class FilePaneViewModel: ObservableObject {
     }
 
     func navigateUp() {
+        // 如果正在浏览压缩包，退出回到原始目录
+        if isBrowsingArchive, let original = archiveOriginalPath {
+            isBrowsingArchive = false
+            archiveName = ""
+            archiveOriginalPath = nil
+            loadDirectory(original)
+            return
+        }
         let parent = currentPath.deletingLastPathComponent()
         if parent.path != currentPath.path { loadDirectory(parent) }
     }
 
     func navigateToPath(_ path: String) {
         let expanded = path.replacingOccurrences(of: "~", with: URL.userHome.path)
+        // 如果正在浏览压缩包，先退出
+        if isBrowsingArchive {
+            isBrowsingArchive = false
+            archiveName = ""
+            archiveOriginalPath = nil
+        }
         loadDirectory(URL(fileURLWithPath: expanded))
+    }
+
+    /// 进入压缩包浏览模式
+    func browseArchive(_ item: FileItem) async {
+        isLoading = true
+        do {
+            let extractedURL = try await ArchiveService.extract(archive: item.url)
+            isBrowsingArchive = true
+            archiveName = item.name
+            archiveOriginalPath = currentPath
+            loadDirectory(extractedURL)
+        } catch {
+            isLoading = false
+            errorMessage = "解压失败: \(error.localizedDescription)"
+        }
     }
 
     // MARK: - File System Monitoring

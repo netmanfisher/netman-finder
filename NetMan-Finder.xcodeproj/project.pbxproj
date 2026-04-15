@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		07737585D26D28B9BDFC9D78 /* ArchiveService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71775AB3C9763C34708B402D /* ArchiveService.swift */; };
 		11742FA7CE43457DDBEFC7A5 /* MainWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A349F953798AADD5256AC75 /* MainWindowView.swift */; };
 		1B7AE099806A13FC8DE495B7 /* FileItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1E02A5D513847337CCE4C82 /* FileItem.swift */; };
 		1C06310B2336D17BE0296767 /* PathBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 99D53D2B5652F5011E7D35B6 /* PathBarView.swift */; };
@@ -39,6 +40,7 @@
 		60F0895C63A46447A8FA05B9 /* PreviewPanelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewPanelView.swift; sourceTree = "<group>"; };
 		62F9F180D08E8007433479CD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		6D74AFB505D21CD2E54500E6 /* ToolbarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToolbarView.swift; sourceTree = "<group>"; };
+		71775AB3C9763C34708B402D /* ArchiveService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArchiveService.swift; sourceTree = "<group>"; };
 		7C203CD0972526F0A4646AED /* IconGridView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconGridView.swift; sourceTree = "<group>"; };
 		8A349F953798AADD5256AC75 /* MainWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainWindowView.swift; sourceTree = "<group>"; };
 		8CD81BEB169D1CC7E2E3EE6B /* PaneTabManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaneTabManager.swift; sourceTree = "<group>"; };
@@ -57,6 +59,7 @@
 		14CA65D3242D84FBE7D05EBF /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				71775AB3C9763C34708B402D /* ArchiveService.swift */,
 				3EFBC3608CB8F6C29D1855F2 /* FileService.swift */,
 			);
 			path = Services;
@@ -209,6 +212,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				07737585D26D28B9BDFC9D78 /* ArchiveService.swift in Sources */,
 				AAB74B51A29A71ABF4674342 /* BatchRenameView.swift in Sources */,
 				4E2A2BD8D36540842ED0B289 /* Constants.swift in Sources */,
 				8387372880C91A26364334C1 /* Extensions.swift in Sources */,

@@ -148,15 +148,23 @@ struct FileTableView: NSViewRepresentable {
             }
         }
 
+        private func isActivePane() -> Bool {
+            guard let tv = tableView else { return false }
+            guard tv.window?.isKeyWindow == true else { return false }
+            // 活跃窗格：tableView 是窗口的 firstResponder
+            if tv.window?.firstResponder === tv { return true }
+            // 或者有选中行
+            let selectedInTV = tv.selectedRowIndexes
+            if !selectedInTV.isEmpty { return true }
+            return false
+        }
+
         private func setupNotificationObservers() {
             let selectAllObserver = NotificationCenter.default.addObserver(
                 forName: .doSelectAll, object: nil, queue: .main
             ) { [weak self] _ in
                 guard let self = self, let tv = self.tableView else { return }
-                // 只响应活跃窗格（可见且窗口是 keyWindow）
-                guard tv.window?.isKeyWindow == true,
-                      tv.superview?.isHidden == false,
-                      tv.frame.width > 50 else { return }
+                guard self.isActivePane() else { return }
                 tv.selectAll(nil)
             }
             notificationObservers.append(selectAllObserver)
@@ -164,10 +172,8 @@ struct FileTableView: NSViewRepresentable {
             let copyObserver = NotificationCenter.default.addObserver(
                 forName: .doCopy, object: nil, queue: .main
             ) { [weak self] _ in
-                guard let self = self, let tv = self.tableView else { return }
-                guard tv.window?.isKeyWindow == true,
-                      tv.superview?.isHidden == false,
-                      tv.frame.width > 50 else { return }
+                guard let self = self else { return }
+                guard self.isActivePane() else { return }
                 self.contextCopy()
             }
             notificationObservers.append(copyObserver)
@@ -175,10 +181,8 @@ struct FileTableView: NSViewRepresentable {
             let pasteObserver = NotificationCenter.default.addObserver(
                 forName: .doPaste, object: nil, queue: .main
             ) { [weak self] _ in
-                guard let self = self, let tv = self.tableView else { return }
-                guard tv.window?.isKeyWindow == true,
-                      tv.superview?.isHidden == false,
-                      tv.frame.width > 50 else { return }
+                guard let self = self else { return }
+                guard self.isActivePane() else { return }
                 self.contextPaste()
             }
             notificationObservers.append(pasteObserver)
@@ -337,6 +341,7 @@ struct FileTableView: NSViewRepresentable {
 
             let menuItems: [(String, Selector, String)] = [
                 ("打开", #selector(contextOpen), ""),
+                ("移至废纸篓", #selector(contextTrash), ""),
                 ("---", #selector(doNothing), ""),
                 ("拷贝", #selector(contextCopy), "c"),
                 ("粘贴", #selector(contextPaste), "v"),
@@ -345,8 +350,6 @@ struct FileTableView: NSViewRepresentable {
                 ("新建文件夹", #selector(contextNewFolder), ""),
                 ("重命名", #selector(contextRename), ""),
                 ("批量重命名…", #selector(contextBatchRename), ""),
-                ("---", #selector(doNothing), ""),
-                ("移至废纸篓", #selector(contextTrash), ""),
             ]
 
             for (title, action, key) in menuItems {
@@ -472,20 +475,40 @@ struct FileTableView: NSViewRepresentable {
         }
 
         @objc func contextCopy() {
-            guard let item = parent.selectedItem else { return }
+            guard let tableView = tableView else { return }
+            let selectedRows = tableView.selectedRowIndexes
+            var urls: [URL] = []
+            if selectedRows.count > 1 {
+                urls = selectedRows.sorted().compactMap { $0 < items.count ? items[$0].url : nil }
+            } else if let item = parent.selectedItem {
+                urls = [item.url]
+            }
+            guard !urls.isEmpty else { return }
+
             let pb = NSPasteboard.general
             pb.clearContents()
-            pb.setData(item.url.dataRepresentation, forType: .fileURL)
-            pb.setString(item.url.path, forType: .string)
-            copiedURLs = [item.url]
+            for url in urls {
+                pb.setData(url.dataRepresentation, forType: .fileURL)
+            }
+            if let first = urls.first {
+                pb.setString(first.path, forType: .string)
+            }
+            copiedURLs = urls
         }
 
         @objc func contextPaste() {
-            guard !copiedURLs.isEmpty else { return }
-            let urls = copiedURLs
+            // 优先从本地 copiedURLs 读取，否则从系统剪贴板读取
+            var urls = copiedURLs
+            if urls.isEmpty {
+                if let fileURLs = NSPasteboard.general.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] {
+                    urls = fileURLs
+                }
+            }
+            guard !urls.isEmpty else { return }
+
             let vm = parent.viewModel
             Task { @MainActor in
-                let destDir = vm.currentPath
+                let destDir = MainActor.assumeIsolated { vm.currentPath }
                 for sourceURL in urls {
                     do {
                         _ = try await FileService.copyItem(from: sourceURL, to: destDir)
@@ -552,15 +575,23 @@ struct FileTableView: NSViewRepresentable {
         }
 
         @objc private func contextTrash() {
-            guard parent.selectedItem != nil else { return }
+            guard let tableView = tableView else { return }
+            let selectedItems: [FileItem]
+            if tableView.selectedRowIndexes.count > 1 {
+                selectedItems = tableView.selectedRowIndexes.sorted().compactMap { $0 < items.count ? items[$0] : nil }
+            } else if let item = parent.selectedItem {
+                selectedItems = [item]
+            } else {
+                return
+            }
             Task { @MainActor in
-                await self.parent.viewModel.deleteSelectedItem()
+                await self.parent.viewModel.deleteItems(selectedItems)
                 if let error = self.parent.viewModel.errorMessage {
                     self.parent.viewModel.errorMessage = nil
 
                     let alert = NSAlert()
                     alert.messageText = "无法移至废纸篓"
-                    alert.informativeText = error + "\n\n是否永久删除该文件？"
+                    alert.informativeText = error + "\n\n是否永久删除这些文件？"
                     alert.addButton(withTitle: "永久删除")
                     alert.addButton(withTitle: "取消")
                     alert.alertStyle = .warning
@@ -569,7 +600,10 @@ struct FileTableView: NSViewRepresentable {
                     alert.beginSheetModal(for: window) { response in
                         if response == .alertFirstButtonReturn {
                             Task { @MainActor in
-                                await self.parent.viewModel.permanentDeleteSelectedItem()
+                                for item in selectedItems {
+                                    try? await FileService.deleteItemPermanently(at: item.url)
+                                }
+                                self.parent.viewModel.loadDirectory()
                             }
                         }
                     }

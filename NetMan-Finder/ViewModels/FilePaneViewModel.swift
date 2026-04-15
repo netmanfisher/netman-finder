@@ -174,6 +174,21 @@ class FilePaneViewModel: ObservableObject {
         }
     }
 
+    func deleteItems(_ fileItems: [FileItem]) async {
+        var errors: [String] = []
+        for item in fileItems {
+            do {
+                _ = try await FileService.trashItem(at: item.url)
+            } catch {
+                errors.append("\(item.name): \(error.localizedDescription)")
+            }
+        }
+        if !errors.isEmpty {
+            errorMessage = "部分文件删除失败:\n" + errors.joined(separator: "\n")
+        }
+        loadDirectory()
+    }
+
     func permanentDeleteSelectedItem() async {
         guard let item = selectedItem else { return }
         do {

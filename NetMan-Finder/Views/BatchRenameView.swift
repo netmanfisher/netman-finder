@@ -16,12 +16,14 @@ struct BatchRenameView: View {
     @State private var numberDigits = 1
     @State private var numberSeparator = " "
     @State private var numberPosition: NumberPosition = .prefix
+    @State private var pureNumberDigits = 2
     @State private var caseSensitive = false
     @Environment(\.dismiss) private var dismiss
 
     enum RenameMode: String, CaseIterable {
         case findReplace = "查找替换"
         case addNumber = "添加序号"
+        case pureNumber = "纯序号"
         case addPrefixSuffix = "前缀/后缀"
     }
 
@@ -61,6 +63,10 @@ struct BatchRenameView: View {
                 }
             case .addPrefixSuffix:
                 newBaseName = prefix + baseName + suffix
+            case .pureNumber:
+                let num = String(startNumber + items.firstIndex(where: { $0.id == item.id })!)
+                    .leftPad(toLength: pureNumberDigits, withPad: "0")
+                newBaseName = num
             }
 
             let fullName = ext.isEmpty ? newBaseName : "\(newBaseName).\(ext)"
@@ -261,6 +267,30 @@ struct BatchRenameView: View {
                     TextField("添加到扩展名前", text: $suffix)
                         .textFieldStyle(.roundedBorder)
                 }
+            }
+
+        case .pureNumber:
+            VStack(spacing: 10) {
+                HStack(spacing: 12) {
+                    Text("起始序号:")
+                        .font(.system(size: 12))
+                        .frame(width: 65, alignment: .trailing)
+                    TextField("", value: $startNumber, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 60)
+                    Text("位数:")
+                        .font(.system(size: 12))
+                    Picker("", selection: $pureNumberDigits) {
+                        Text("1").tag(1)
+                        Text("2").tag(2)
+                        Text("3").tag(3)
+                        Text("4").tag(4)
+                    }
+                    .frame(width: 50)
+                }
+                Text("文件名将替换为纯序号，保留原始扩展名")
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
             }
         }
     }

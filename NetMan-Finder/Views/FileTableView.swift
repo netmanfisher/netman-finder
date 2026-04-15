@@ -133,10 +133,55 @@ struct FileTableView: NSViewRepresentable {
         var items: [FileItem]
         weak var tableView: NSTableView?
         private var copiedURLs: [URL] = []
+        private var notificationObservers: [NSObjectProtocol] = []
 
         init(_ parent: FileTableView) {
             self.parent = parent
             self.items = parent.items
+            super.init()
+            setupNotificationObservers()
+        }
+
+        deinit {
+            for observer in notificationObservers {
+                NotificationCenter.default.removeObserver(observer)
+            }
+        }
+
+        private func setupNotificationObservers() {
+            let selectAllObserver = NotificationCenter.default.addObserver(
+                forName: .doSelectAll, object: nil, queue: .main
+            ) { [weak self] _ in
+                guard let self = self, let tv = self.tableView else { return }
+                // 只响应活跃窗格（可见且窗口是 keyWindow）
+                guard tv.window?.isKeyWindow == true,
+                      tv.superview?.isHidden == false,
+                      tv.frame.width > 50 else { return }
+                tv.selectAll(nil)
+            }
+            notificationObservers.append(selectAllObserver)
+
+            let copyObserver = NotificationCenter.default.addObserver(
+                forName: .doCopy, object: nil, queue: .main
+            ) { [weak self] _ in
+                guard let self = self, let tv = self.tableView else { return }
+                guard tv.window?.isKeyWindow == true,
+                      tv.superview?.isHidden == false,
+                      tv.frame.width > 50 else { return }
+                self.contextCopy()
+            }
+            notificationObservers.append(copyObserver)
+
+            let pasteObserver = NotificationCenter.default.addObserver(
+                forName: .doPaste, object: nil, queue: .main
+            ) { [weak self] _ in
+                guard let self = self, let tv = self.tableView else { return }
+                guard tv.window?.isKeyWindow == true,
+                      tv.superview?.isHidden == false,
+                      tv.frame.width > 50 else { return }
+                self.contextPaste()
+            }
+            notificationObservers.append(pasteObserver)
         }
 
         // MARK: DataSource
@@ -426,7 +471,7 @@ struct FileTableView: NSViewRepresentable {
             parent.onDoubleClick(item)
         }
 
-        @objc private func contextCopy() {
+        @objc func contextCopy() {
             guard let item = parent.selectedItem else { return }
             let pb = NSPasteboard.general
             pb.clearContents()
@@ -435,7 +480,7 @@ struct FileTableView: NSViewRepresentable {
             copiedURLs = [item.url]
         }
 
-        @objc private func contextPaste() {
+        @objc func contextPaste() {
             guard !copiedURLs.isEmpty else { return }
             let urls = copiedURLs
             let vm = parent.viewModel

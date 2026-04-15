@@ -368,6 +368,11 @@ struct MainWindowView: View {
             let tm = activeTabManager()
             tm.closeTab(index: tm.activeTabIndex)
         }
+        NotificationCenter.default.addObserver(
+            forName: .selectAllFiles, object: nil, queue: .main
+        ) { [self] _ in
+            selectAllInActivePane()
+        }
 
         // QuickLook 导航回调
         QuickLookWindow.onNavigate = { [self] item in
@@ -384,6 +389,11 @@ struct MainWindowView: View {
         topRightTabs.saveTabs(key: "pane2")
         bottomLeftTabs.saveTabs(key: "pane3")
         bottomRightTabs.saveTabs(key: "pane4")
+    }
+
+    private func selectAllInActivePane() {
+        // 通知 FileTableView 的 Coordinator 执行全选
+        NotificationCenter.default.post(name: .doSelectAll, object: nil)
     }
 
     private func saveFavorites() {

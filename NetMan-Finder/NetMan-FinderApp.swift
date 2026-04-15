@@ -66,6 +66,22 @@ struct NetMan_FinderApp: App {
                 }
                 .keyboardShortcut(".", modifiers: [.command, .shift])
             }
+            CommandMenu("编辑") {
+                Button("全选") {
+                    NotificationCenter.default.post(name: .doSelectAll, object: nil)
+                }
+                .keyboardShortcut("a", modifiers: .command)
+
+                Button("拷贝") {
+                    NotificationCenter.default.post(name: .doCopy, object: nil)
+                }
+                .keyboardShortcut("c", modifiers: .command)
+
+                Button("粘贴") {
+                    NotificationCenter.default.post(name: .doPaste, object: nil)
+                }
+                .keyboardShortcut("v", modifiers: .command)
+            }
         }
     }
 }
@@ -79,4 +95,8 @@ extension Notification.Name {
     static let previewNavigatePrevious = Notification.Name("previewNavigatePrevious")
     static let newTab = Notification.Name("newTab")
     static let closeTab = Notification.Name("closeTab")
+    static let selectAllFiles = Notification.Name("selectAllFiles")
+    static let doSelectAll = Notification.Name("doSelectAll")
+    static let doCopy = Notification.Name("doCopy")
+    static let doPaste = Notification.Name("doPaste")
 }

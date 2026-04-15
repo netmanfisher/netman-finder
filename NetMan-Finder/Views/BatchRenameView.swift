@@ -315,6 +315,8 @@ struct BatchRenameView: View {
 
 private extension String {
     func leftPad(toLength: Int, withPad: String) -> String {
-        String(String(self).padding(toLength: toLength, withPad: withPad, startingAt: 0))
+        let padCount = toLength - self.count
+        if padCount <= 0 { return self }
+        return String(repeating: withPad, count: padCount) + self
     }
 }

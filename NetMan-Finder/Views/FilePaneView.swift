@@ -50,12 +50,12 @@ struct FilePaneView: View {
         if vm.isLoading && vm.items.isEmpty {
             ProgressView("加载中...")
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else if vm.items.isEmpty {
+        } else if vm.displayedItems.isEmpty {
             VStack(spacing: 8) {
-                Image(systemName: "folder")
+                Image(systemName: vm.searchQuery.isEmpty ? "folder" : "magnifyingglass")
                     .font(.system(size: 32, weight: .light))
                     .foregroundColor(.secondary.opacity(0.5))
-                Text("空文件夹")
+                Text(vm.searchQuery.isEmpty ? "空文件夹" : "没有匹配的文件")
                     .font(.system(size: 12))
                     .foregroundColor(.secondary)
             }
@@ -70,7 +70,7 @@ struct FilePaneView: View {
         switch vm.viewMode {
         case .list:
             FileTableView(
-                items: vm.items,
+                items: vm.displayedItems,
                 selectedIndex: Binding(
                     get: { vm.selectedIndex },
                     set: { vm.selectedIndex = $0 }
@@ -90,7 +90,7 @@ struct FilePaneView: View {
             )
         case .icon:
             IconGridView(
-                items: vm.items,
+                items: vm.displayedItems,
                 selectedIndex: Binding(
                     get: { vm.selectedIndex },
                     set: { vm.selectedIndex = $0 }

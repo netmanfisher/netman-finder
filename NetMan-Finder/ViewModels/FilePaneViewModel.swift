@@ -15,11 +15,21 @@ class FilePaneViewModel: ObservableObject {
     @Published var sortField: ToolbarView.SortField = .name
     @Published var sortAscending: Bool = true
 
+    // 搜索/过滤
+    @Published var searchQuery: String = ""
+
     private var fileSystemSource: DispatchSourceFileSystemObject?
     private var monitoredFD: Int32 = -1
 
     init(initialPath: URL = URL.userHome) {
         self.currentPath = initialPath
+    }
+
+    /// 应用搜索过滤后的结果
+    var displayedItems: [FileItem] {
+        guard !searchQuery.isEmpty else { return items }
+        let query = searchQuery.lowercased()
+        return items.filter { $0.name.lowercased().contains(query) }
     }
 
     func loadDirectory(_ url: URL? = nil) {

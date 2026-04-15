@@ -54,6 +54,37 @@ struct PathBarView: View {
 
             Spacer()
 
+            // 搜索框
+            HStack(spacing: 4) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary)
+                TextField("搜索", text: $viewModel.searchQuery)
+                    .font(.system(size: AppConstants.pathBarFontSize))
+                    .textFieldStyle(.plain)
+                    .frame(width: 100)
+                    .onSubmit {
+                        // 保持搜索焦点
+                    }
+                if !viewModel.searchQuery.isEmpty {
+                    Button(action: {
+                        viewModel.searchQuery = ""
+                    }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 10))
+                            .foregroundColor(.secondary)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color(nsColor: .textBackgroundColor))
+                    .shadow(color: .black.opacity(0.04), radius: 1, y: 1)
+            )
+
             // 快捷访问按钮
             Button(action: {
                 showQuickAccess.toggle()

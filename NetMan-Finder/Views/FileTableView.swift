@@ -321,10 +321,17 @@ struct FileTableView: NSViewRepresentable {
         func menuNeedsUpdate(_ menu: NSMenu) {
             guard let tableView = tableView else { return }
             let row = tableView.clickedRow
-            if row >= 0, row < items.count {
+
+            // 只在右键点击的行不在当前选中范围内时才改变选中
+            if row >= 0, row < items.count, !tableView.selectedRowIndexes.contains(row) {
                 tableView.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
-                parent.selectedIndex = row
-                parent.selectedItem = items[row]
+            }
+
+            // 更新选中状态
+            let selectedRows = tableView.selectedRowIndexes
+            if let first = selectedRows.sorted().first, first < items.count {
+                parent.selectedIndex = first
+                parent.selectedItem = items[first]
             }
 
             // 动态更新"打开方式"子菜单

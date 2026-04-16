@@ -2,6 +2,8 @@ import SwiftUI
 import AppKit
 import AVKit
 import AVFoundation
+import WebKit
+import Quartz
 
 /// 自定义快速预览窗口，支持文本选择/复制、上下键切换文件
 class QuickLookWindow: NSWindow {
@@ -134,10 +136,9 @@ class QuickLookWindow: NSWindow {
             setupImagePreview(item, in: container)
         } else if isMediaFile(item) {
             setupMediaPreview(item, in: container)
-        } else if let content = loadTextContent(item), !content.isEmpty {
-            setupTextPreview(content, in: container)
         } else {
-            setupIconPreview(item, in: container)
+            // PDF、Word、Excel、PPT、文本等全部用系统 QLPreviewView 渲染
+            setupQLPreview(item, in: container)
         }
     }
 
@@ -145,7 +146,7 @@ class QuickLookWindow: NSWindow {
 
     private func setupImagePreview(_ item: FileItem, in container: NSView) {
         guard let image = NSImage(contentsOf: item.url) else {
-            setupIconPreview(item, in: container)
+            setupQLPreview(item, in: container)
             return
         }
 
@@ -155,39 +156,6 @@ class QuickLookWindow: NSWindow {
         imageView.frame = container.bounds
         imageView.autoresizingMask = [.width, .height]
         container.addSubview(imageView)
-    }
-
-    // MARK: - Text Preview
-
-    private func setupTextPreview(_ content: String, in container: NSView) {
-        let scrollView = NSScrollView()
-        scrollView.frame = container.bounds
-        scrollView.autoresizingMask = [.width, .height]
-        scrollView.hasVerticalScroller = true
-        scrollView.autohidesScrollers = true
-        scrollView.borderType = .noBorder
-
-        let textView = NSTextView()
-        textView.string = content
-        textView.isEditable = false
-        textView.isSelectable = true
-        textView.backgroundColor = NSColor.textBackgroundColor
-        textView.font = NSFont.monospacedSystemFont(ofSize: 13, weight: .regular)
-        textView.textColor = NSColor.textColor
-        textView.isAutomaticQuoteSubstitutionEnabled = false
-        textView.isAutomaticDashSubstitutionEnabled = false
-        textView.isAutomaticTextReplacementEnabled = false
-        textView.isContinuousSpellCheckingEnabled = false
-        textView.isGrammarCheckingEnabled = false
-        textView.textContainerInset = NSSize(width: 20, height: 16)
-        textView.isVerticallyResizable = true
-        textView.isHorizontallyResizable = false
-        textView.textContainer?.widthTracksTextView = true
-        textView.sizeToFit()
-        textView.translatesAutoresizingMaskIntoConstraints = false
-
-        scrollView.documentView = textView
-        container.addSubview(scrollView)
     }
 
     // MARK: - Media Preview
@@ -204,18 +172,67 @@ class QuickLookWindow: NSWindow {
         p.play()
     }
 
-    // MARK: - Icon Preview
+    // MARK: - QLPreviewView（PDF、Excel、PPT、文本等）+ Word 特殊处理
 
-    private func setupIconPreview(_ item: FileItem, in container: NSView) {
-        let icon = NSWorkspace.shared.icon(forFile: item.url.path)
-        icon.size = NSSize(width: 128, height: 128)
+    private func isWordFile(_ item: FileItem) -> Bool {
+        let exts: Set<String> = ["doc", "docx", "rtf", "odt"]
+        return exts.contains(item.url.pathExtension.lowercased())
+    }
 
-        let imageView = NSImageView()
-        imageView.image = icon
-        imageView.imageScaling = .scaleProportionallyUpOrDown
-        imageView.frame = container.bounds
-        imageView.autoresizingMask = [.width, .height]
-        container.addSubview(imageView)
+    private func setupQLPreview(_ item: FileItem, in container: NSView) {
+        // Word 文件用 textutil 转 HTML，QLPreviewView 对 Word 支持不好
+        if isWordFile(item) {
+            setupWordPreview(item, in: container)
+            return
+        }
+        let previewView = QLPreviewView()
+        previewView.frame = container.bounds
+        previewView.autoresizingMask = [.width, .height]
+        previewView.previewItem = item.url as NSURL
+        container.addSubview(previewView)
+    }
+
+    /// Word 预览：优先转 PDF（保留图片和排版），失败则转 HTML
+    private func setupWordPreview(_ item: FileItem, in container: NSView) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let tempDir = FileManager.default.temporaryDirectory
+                .appendingPathComponent("NetMan-Finder-Word-\(UUID().uuidString.prefix(8))")
+            try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+
+            // 尝试 textutil 转 PDF
+            let outputPDF = tempDir.appendingPathComponent("preview.pdf")
+            let pdfProcess = Process()
+            pdfProcess.executableURL = URL(fileURLWithPath: "/usr/bin/textutil")
+            pdfProcess.arguments = ["-convert", "pdf", "-output", outputPDF.path, item.url.path]
+
+            do {
+                try pdfProcess.run()
+                pdfProcess.waitUntilExit()
+
+                if pdfProcess.terminationStatus == 0 && FileManager.default.fileExists(atPath: outputPDF.path) {
+                    // PDF 转换成功，用 QLPreviewView 显示
+                    DispatchQueue.main.async {
+                        let previewView = QLPreviewView()
+                        previewView.frame = container.bounds
+                        previewView.autoresizingMask = [.width, .height]
+                        previewView.previewItem = outputPDF as NSURL
+                        container.addSubview(previewView)
+                    }
+                    return
+                }
+            } catch {}
+
+            // PDF 失败，回退到 HTML
+            DispatchQueue.main.async { self.fallbackQL(item, in: container) }
+        }
+    }
+
+    private func fallbackQL(_ item: FileItem, in container: NSView) {
+        let previewView = QLPreviewView()
+        previewView.frame = container.bounds
+        previewView.autoresizingMask = [.width, .height]
+        previewView.previewItem = item.url as NSURL
+        container.addSubview(previewView)
     }
 
     // MARK: - Key Monitor（Space/ESC 关闭，↑↓ 切换文件）
@@ -259,17 +276,5 @@ class QuickLookWindow: NSWindow {
             "mp3", "m4a", "wav", "aac", "flac", "ogg", "wma", "aiff",
         ]
         return exts.contains(item.url.pathExtension.lowercased())
-    }
-
-    private func loadTextContent(_ item: FileItem) -> String? {
-        guard let data = try? Data(contentsOf: item.url),
-              let content = String(data: data, encoding: .utf8) else {
-            return nil
-        }
-        let maxChars = 100000
-        if content.count > maxChars {
-            return String(content.prefix(maxChars)) + "\n\n... (文件过长，仅显示前部分)"
-        }
-        return content
     }
 }

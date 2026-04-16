@@ -203,10 +203,16 @@ struct MainWindowView: View {
             loadFavorites()
             setupNotificationObservers()
         }
-        // 焦点变化时同步激活窗格（修复首次点击不激活的问题）
+        // 焦点变化时同步激活窗格（仅当焦点明确指向某个窗格时才更新）
         .onChange(of: focusedPane) { newPane in
-            if let pane = newPane {
+            if let pane = newPane, pane != activePane {
                 activePane = pane
+            }
+        }
+        // 确保 focusedPane 跟随 activePane（防止操作后焦点丢失）
+        .onChange(of: activePane) { newActive in
+            if focusedPane != newActive {
+                focusedPane = newActive
             }
         }
         // 保存标签状态

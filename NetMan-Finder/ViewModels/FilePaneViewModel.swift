@@ -12,7 +12,7 @@ class FilePaneViewModel: ObservableObject {
     @Published var errorMessage: String?
     @Published var showHidden: Bool = false
     @Published var viewMode: ToolbarView.ViewMode = .list
-    @Published var sortField: ToolbarView.SortField = .name
+    @Published var sortField: ToolbarView.SortField = .kind
     @Published var sortAscending: Bool = true
 
     // 搜索/过滤
@@ -74,7 +74,7 @@ class FilePaneViewModel: ObservableObject {
 
         return fileItems.sorted { a, b in
             if a.isDirectory != b.isDirectory { return a.isDirectory }
-            return a.name.localizedStandardCompare(b.name) == .orderedAscending
+            return a.url.pathExtension.localizedStandardCompare(b.url.pathExtension) == .orderedAscending
         }
     }
 

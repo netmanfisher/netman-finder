@@ -16,6 +16,8 @@ settings:
     INFOPLIST_FILE: NetMan-Finder/Info.plist
     CODE_SIGN_ENTITLEMENTS: NetMan-Finder/NetMan-Finder.entitlements
     ENABLE_APP_SANDBOX: NO
+    ARCHS: "x86_64 arm64"
+    ONLY_ACTIVE_ARCH: NO
 
 targets:
   NetMan-Finder:
@@ -32,3 +34,5 @@ targets:
         ENABLE_APP_SANDBOX: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         SWIFT_EMIT_LOC_STRINGS: YES
+        ARCHS: "x86_64 arm64"
+        ONLY_ACTIVE_ARCH: NO

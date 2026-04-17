@@ -112,7 +112,7 @@
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/你的用户名/NetMan-Finder.git
+git clone https://github.com/netmanfisher/netman-finder.git
 cd NetMan-Finder
 
 # 2. 安装 XcodeGen（如果还没安装）

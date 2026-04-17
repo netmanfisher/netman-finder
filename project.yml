@@ -1,6 +1,6 @@
 name: NetMan-Finder
 options:
-  bundleIdPrefix: com.xiaoximi
+  bundleIdPrefix: com.netmanfisher
   deploymentTarget:
     macOS: "14.0"
   xcodeVersion: "15.0"
@@ -12,7 +12,7 @@ settings:
     MACOSX_DEPLOYMENT_TARGET: "14.0"
     CODE_SIGN_IDENTITY: "-"
     CODE_SIGN_STYLE: Automatic
-    PRODUCT_BUNDLE_IDENTIFIER: com.xiaoximi.netman-finder
+    PRODUCT_BUNDLE_IDENTIFIER: com.netmanfisher.netman-finder
     INFOPLIST_FILE: NetMan-Finder/Info.plist
     CODE_SIGN_ENTITLEMENTS: NetMan-Finder/NetMan-Finder.entitlements
     ENABLE_APP_SANDBOX: NO
@@ -28,7 +28,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: NetMan-Finder
-        PRODUCT_BUNDLE_IDENTIFIER: com.xiaoximi.netman-finder
+        PRODUCT_BUNDLE_IDENTIFIER: com.netmanfisher.netman-finder
         INFOPLIST_FILE: NetMan-Finder/Info.plist
         CODE_SIGN_ENTITLEMENTS: NetMan-Finder/NetMan-Finder.entitlements
         ENABLE_APP_SANDBOX: NO

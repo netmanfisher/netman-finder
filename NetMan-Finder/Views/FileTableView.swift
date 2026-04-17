@@ -330,6 +330,8 @@ struct FileTableView: NSViewRepresentable {
                 ("打开", #selector(contextOpen), ""),
                 ("移至废纸篓", #selector(contextTrash), ""),
                 ("---", #selector(doNothing), ""),
+                ("隔空投送…", #selector(contextAirDrop), ""),
+                ("---", #selector(doNothing), ""),
                 ("拷贝", #selector(contextCopy), "c"),
                 ("粘贴", #selector(contextPaste), "v"),
                 ("复制路径", #selector(contextCopyPath), ""),
@@ -482,6 +484,17 @@ struct FileTableView: NSViewRepresentable {
             Task { @MainActor in
                 await parent.viewModel.browseArchive(item)
             }
+        }
+
+        @objc private func contextAirDrop() {
+            guard let tableView = tableView else { return }
+            let selectedRows = tableView.selectedRowIndexes
+            let urls = selectedRows.sorted().compactMap { $0 < items.count ? items[$0].url : nil }
+            guard !urls.isEmpty else { return }
+
+            let contentView = tableView.superview?.superview ?? tableView
+            let picker = NSSharingServicePicker(items: urls)
+            picker.show(relativeTo: contentView.bounds, of: contentView, preferredEdge: .minY)
         }
 
         @objc func contextCopy() {

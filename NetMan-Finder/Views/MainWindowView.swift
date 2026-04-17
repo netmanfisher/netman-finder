@@ -381,10 +381,11 @@ struct MainWindowView: View {
             let vm = activeViewModel()
             NotificationCenter.default.post(name: .doSelectAll, object: ObjectIdentifier(vm))
         }
-        // 拷贝：只在 MainWindowView 处理，不经过 coordinator
+        // 拷贝：如果正在编辑文本框，走系统标准复制，不拦截
         NotificationCenter.default.addObserver(
             forName: .doCopy, object: nil, queue: .main
         ) { [self] _ in
+            if NSApp.keyWindow?.firstResponder is NSText { return }
             let vm = activeViewModel()
             guard let item = vm.selectedItem else { return }
             let pb = NSPasteboard.general
@@ -392,10 +393,11 @@ struct MainWindowView: View {
             pb.setData(item.url.dataRepresentation, forType: .fileURL)
             pb.setString(item.url.path, forType: .string)
         }
-        // 粘贴：只在 MainWindowView 处理，只粘贴到活跃窗格
+        // 粘贴：如果正在编辑文本框，走系统标准粘贴，不拦截
         NotificationCenter.default.addObserver(
             forName: .doPaste, object: nil, queue: .main
         ) { [self] _ in
+            if NSApp.keyWindow?.firstResponder is NSText { return }
             let vm = activeViewModel()
             guard let fileURLs = NSPasteboard.general.readObjects(
                 forClasses: [NSURL.self],
@@ -486,6 +488,8 @@ let defaultFavorites: [SidebarItem] = [
     SidebarItem(name: "桌面", icon: "🖥", path: URL.userHome.appendingPathComponent("Desktop").path),
     SidebarItem(name: "下载", icon: "⬇️", path: URL.userHome.appendingPathComponent("Downloads").path),
     SidebarItem(name: "文稿", icon: "📄", path: URL.userHome.appendingPathComponent("Documents").path),
+    SidebarItem(name: "WORK", icon: "💻", path: "/Volumes/WORK"),
+    SidebarItem(name: "OTHERS", icon: "💿", path: "/Volumes/OTHERS"),
     SidebarItem(name: "外接磁盘", icon: "💾", path: "/Volumes"),
 ]
 
